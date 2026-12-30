@@ -14,6 +14,8 @@ const timbre = (l) => F[l] || F.o; // un son sans timbre fabriqué ne fait jamai
 let ctx = null, out = null, bruit = null, tts = null;
 /** Le son pur du jeu pour une lettre : utilisé tant qu'un parent n'a pas enregistré le sien. */
 async function pur(l) { const b = await clip('pur-' + l); if (b && !brut[l]) enreg[l] = b; } // déjà en boucle exacte
+/** Trois volumes séparés, réglés par le parent. */
+export const volumes = { musique: .3, voix: 1, bruits: .8 };
 export const enreg = {};           // lettre -> AudioBuffer (voix du parent)
 const brut = {};                   // lettre -> { rate, data } lus avant que le son soit permis
 
@@ -36,7 +38,7 @@ let enCours = null;
 /** Un cri tenu. mix(a, b, t) glisse du son a (t = 0) au son b (t = 1) ; fin() l'arrête. */
 export function chante(l, fort = 1) {
   coupe(); if (!ctx) return { mix() {}, fin() {} };
-  const t0 = ctx.currentTime, G = ctx.createGain(); G.gain.setValueAtTime(0, t0); G.gain.linearRampToValueAtTime(fort, t0 + .05); G.connect(out);
+  const t0 = ctx.currentTime, G = ctx.createGain(); G.gain.setValueAtTime(0, t0); G.gain.linearRampToValueAtTime(fort * volumes.voix, t0 + .05); G.connect(out);
   const vivants = [], S = {}, bandes = [];
   let gv = null, gn = null;
   const synth = () => { // montée seulement si on en a besoin
@@ -93,7 +95,7 @@ const navigateur = (txt) => new Promise((r) => {
   const t1 = setTimeout(() => { if (!commence) fini(false); }, 1500), t2 = setTimeout(() => fini(commence), 1500 + txt.length * 110);
   try {
     if (!voix) { const vs = sy.getVoices().filter((v) => /^fr/i.test(v.lang)); voix = vs.find((v) => /am[ée]lie|audrey|marie|virginie|google/i.test(v.name)) || vs[0] || null; }
-    sy.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = .92; u.pitch = 1.1; u.onstart = () => { commence = true; }; u.onend = () => fini(true); u.onerror = () => { if (!commence) fini(false); }; window.__u = u; sy.speak(u);
+    sy.cancel(); const u = new SpeechSynthesisUtterance(txt); u.lang = 'fr-FR'; if (voix) u.voice = voix; u.rate = .92; u.pitch = 1.1; u.volume = Math.min(1, volumes.voix); u.onstart = () => { commence = true; }; u.onend = () => fini(true); u.onerror = () => { if (!commence) fini(false); }; window.__u = u; sy.speak(u);
   } catch (e) { fini(false); }
 });
 /* ---------- les voix enregistrées et les bruitages ---------- */
@@ -106,19 +108,19 @@ function lance(b, { vol = 1, vite = 1, boucle = false } = {}) { const s = ctx.cr
    s.playbackRate.value = vite; g.gain.value = vol; s.connect(g); g.connect(out); s.start(); return { s, g }; }
 export const prechauffe = (ids) => ids.forEach((id) => { clip(id); });
 /** Un bruitage ; `sinon` est joué si le fichier manque. */
-export async function bruitage(id, sinon, o = {}) { const b = await clip(id); if (b) lance(b, { vol: .8, ...o }); else if (sinon) sinon(); }
+export async function bruitage(id, sinon, o = {}) { const b = await clip(id); if (b) lance(b, { vol: volumes.bruits, ...o }); else if (sinon) sinon(); }
 let zik = null, veut = false;
 export async function musique(oui) {
   veut = oui; if (!oui) { if (zik) { const z = zik; zik = null; z.g.gain.setTargetAtTime(0, ctx.currentTime, .15); setTimeout(() => { try { z.s.stop(); } catch (e) { /* rien */ } }, 900); } return; }
-  if (zik || !ctx) return; const b = await clip('musique'); if (b && veut && !zik) zik = lance(b, { vol: .22, boucle: true });
+  if (zik || !ctx) return; const b = await clip('musique'); if (b && veut && !zik) zik = lance(b, { vol: volumes.musique * .73, boucle: true });
 }
 export async function parle(txt) {
   if (window.__dit) window.__dit.push(txt); // pour les essais automatiques
   const n = ++numero; if (enCours) enCours.fin(.05); if (parleur) { try { parleur.stop(); } catch (e) { /* rien */ } parleur = null; }
   const id = DIT[txt], b = id && await Promise.race([clip(id), attends(1800).then(() => null)]); if (n !== numero) return true;
   if (b) {
-    const vite = VITESSE[id.slice(0, 3)] || VITESSE[id[0]] || 1, { s } = lance(b, { vol: 1.1, vite }); parleur = s; if (zik) zik.g.gain.setTargetAtTime(.07, ctx.currentTime, .05);
-    await Promise.race([new Promise((r) => { s.onended = r; }), attends(b.duration / vite * 1000 + 300)]); if (parleur === s) parleur = null; if (zik) zik.g.gain.setTargetAtTime(.22, ctx.currentTime, .3); return true;
+    const vite = VITESSE[id.slice(0, 3)] || VITESSE[id[0]] || 1, { s } = lance(b, { vol: 1.1 * volumes.voix, vite }); parleur = s; if (zik) zik.g.gain.setTargetAtTime(volumes.musique * .23, ctx.currentTime, .05);
+    await Promise.race([new Promise((r) => { s.onended = r; }), attends(b.duration / vite * 1000 + 300)]); if (parleur === s) parleur = null; if (zik) zik.g.gain.setTargetAtTime(volumes.musique * .73, ctx.currentTime, .3); return true;
   }
   if (tts) {
     try {
@@ -132,7 +134,7 @@ export async function parle(txt) {
 export function tais() { numero++; if (parleur) { try { parleur.stop(); } catch (e) { /* rien */ } parleur = null; } try { if (tts) tts.stop(); } catch (e) { /* rien */ } try { if (window.speechSynthesis) window.speechSynthesis.cancel(); } catch (e) { /* rien */ } }
 
 /* ---------- bruitages ---------- */
-function note(f, d, t = 0, { type = 'triangle', vol = .2, vers = null } = {}) { if (!ctx) return; const a = ctx.currentTime + t, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, a); if (vers) o.frequency.exponentialRampToValueAtTime(vers, a + d); g.gain.setValueAtTime(.0001, a); g.gain.linearRampToValueAtTime(vol, a + .01); g.gain.exponentialRampToValueAtTime(.0001, a + d); o.connect(g); g.connect(out); o.start(a); o.stop(a + d + .05); }
+function note(f, d, t = 0, { type = 'triangle', vol = .2, vers = null } = {}) { if (!ctx) return; const a = ctx.currentTime + t, o = ctx.createOscillator(), g = ctx.createGain(); o.type = type; o.frequency.setValueAtTime(f, a); if (vers) o.frequency.exponentialRampToValueAtTime(vers, a + d); g.gain.setValueAtTime(.0001, a); g.gain.linearRampToValueAtTime(Math.max(.0002, vol * volumes.bruits * 1.25), a + .01); g.gain.exponentialRampToValueAtTime(.0001, a + d); o.connect(g); g.connect(out); o.start(a); o.stop(a + d + .05); }
 export const fx = {
   tap: () => note(520, .08, 0, { vol: .12 }),
   bien: () => [659, 784, 1047].forEach((f, i) => note(f, .22, i * .08)),
@@ -152,6 +154,11 @@ function tampon({ rate, data }) { const b = ctx.createBuffer(1, data.length, rat
 export async function charge() { try { for (const l of LETTRES) { const x = await range('readonly', (s) => s.get(l)); if (x) { brut[l] = x; if (ctx) enreg[l] = tampon(x); } } } catch (e) { /* stockage indisponible : voix fabriquée */ } }
 export const aVoix = (l) => !!brut[l];
 async function oublieIci(l) { delete brut[l]; delete enreg[l]; pur(l); try { await range('readwrite', (s) => s.delete(l)); } catch (e) { /* rien */ } }
+/** Les voix du parent, en texte, pour la sauvegarde. */
+export function voixEnTexte() { const o = {}; for (const l in brut) { const { rate, data, quand } = brut[l], v = new DataView(new ArrayBuffer(data.length * 2)); data.forEach((x, i) => v.setInt16(i * 2, Math.max(-1, Math.min(1, x)) * 32767, true)); const u = new Uint8Array(v.buffer); let t = ''; for (let i = 0; i < u.length; i += 8192) t += String.fromCharCode(...u.subarray(i, i + 8192)); o[l] = { hz: rate, quand: quand || 1, son: btoa(t) }; } return o; }
+/** Lit les voix d'une sauvegarde. Lève une erreur avant de toucher à quoi que ce soit. */
+export const lisVoix = (o) => Object.entries(o).filter(([l]) => LETTRES.includes(l)).map(([l, x]) => { if (!x || typeof x.son !== 'string' || !(x.hz >= 8000 && x.hz <= 192000)) throw new Error('voix'); const s = enSon(x.son, x.hz); if (s.data.length < 1000 || s.data.length > x.hz * 6) throw new Error('voix'); return [l, { ...s, quand: +x.quand || 1 }]; });
+export async function remetVoix(V) { for (const l of LETTRES) { const x = V.find((v) => v[0] === l); if (x) await gardeSon(l, x[1]); else if (brut[l]) await oublieIci(l); } }
 export async function oublie(l) { await oublieIci(l); if (nuage) try { await nuage.doc(l).delete(); } catch (e) { /* hors ligne */ } }
 async function gardeSon(l, x) { brut[l] = x; if (ctx) enreg[l] = tampon(x); try { await range('readwrite', (s) => s.put(x, l)); } catch (e) { /* gardé jusqu'à la fermeture */ } }
 

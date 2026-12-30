@@ -2,9 +2,9 @@
 import * as Sons from './sons.js';
 import { sonsDe } from './graphemes.js';
 import { DIRE, PARCOURS, estSon } from './contenu.js';
-import { E, garde } from './etat.js';
+import { E, a, garde } from './etat.js';
 import { coiffe, bonnet, BOUM } from './gags.js';
-import { bete, COUL, main, ico, DECOR } from './dessins.js';
+import { bete, ecrit, COUL, main, ico, DECOR } from './dessins.js';
 // un son en panne ne doit jamais arrêter le jeu
 const doux = (f) => (...x) => { try { return f(...x); } catch (e) { return undefined; } };
 export const S = { ...Sons, reveille: doux(Sons.reveille), coupe: doux(Sons.coupe), fx: Object.fromEntries(Object.entries(Sons.fx).map(([k, f]) => [k, doux(f)])) };
@@ -31,13 +31,20 @@ export const consigne = (f) => { redit = f; $('#bRe').hidden = !f; };
 // sans voix sur l'appareil, les syllabes et les mots sont chantés en sons fondus : jamais de silence
 export const fond = (q, ms) => sur1(() => S.fond(sonsDe(q), ms));
 export const sonDe = (q) => estSon(q) ? sur1(() => S.cri(q, 950)) : sur1(async () => { if (S.muet() || !await S.parle(DIRE[q] || q)) await S.fond(sonsDe(q), 260); });
-export function etoile(n = 1) { E.etoiles += n; garde(); const b = $('#etoiles'); for (let i = 0; i < 7 + n * 4; i++) { const s = document.createElement('i'); s.style.cssText = `left:${50 + (Math.random() - .5) * 60}%;--x:${(Math.random() - .5) * 260}px;--r:${Math.random() * 720}deg;background:${hasard(Object.values(COUL))};animation-delay:${Math.random() * .25}s`; b.append(s); setTimeout(() => s.remove(), 1900); } }
-export function anime(el, cl, ms = 700) { if (!el) return; el.classList.remove(cl); void el.getBoundingClientRect(); el.classList.add(cl); setTimeout(() => el.classList.remove(cl), ms); }
+export function etoile(n = 1) { E.etoiles += n; garde(); if (calme()) return; const b = $('#etoiles'); for (let i = 0; i < 7 + n * 4; i++) { const s = document.createElement('i'); s.style.cssText = `left:${50 + (Math.random() - .5) * 60}%;--x:${(Math.random() - .5) * 260}px;--r:${Math.random() * 720}deg;background:${hasard(Object.values(COUL))};animation-delay:${Math.random() * .25}s`; b.append(s); setTimeout(() => s.remove(), 1900); } }
+const VIF = ['secoue', 'toupie', 'tremble', 'fumee', 'riffe'];
+export function anime(el, cl, ms = 700) { if (!el) return; if (VIF.includes(cl) && calme()) cl = 'bat'; el.classList.remove(cl); void el.getBoundingClientRect(); el.classList.add(cl); setTimeout(() => el.classList.remove(cl), ms); }
 export const BRAVO = ['Bravo !', 'Oui !', 'Super !', 'Bien écouté !', 'Incroyable !', 'Waouh, quelle oreille !'];
 export const vetu = (l) => coiffe(bete(l), l, E.chap ? E.tete[l] ?? -1 : -1); // la créature avec son chapeau
 // le bonnet de nuit de ceux qui dorment
 export const auLit = (l) => bonnet(bete(l), l);
-export const zik = (oui) => { try { S.musique(oui && E.mus !== false); } catch (e) { panne(e); } };
+/** Le mode calme : ni secousse, ni confettis, ni bruit fort. Sans réglage, il suit la préférence de l'appareil. */
+export const calme = () => E.regl.calme ?? matchMedia('(prefers-reduced-motion:reduce)').matches;
+/** À rappeler quand un réglage ou le profil change. */
+export function regle() { Object.assign(S.volumes, { musique: E.regl.musique, voix: E.regl.voix, bruits: E.regl.bruits * (calme() ? .4 : 1) }); document.body.classList.toggle('calme', calme()); }
+/** Une lettre sur une carte ; sa capitale à côté, si le parent l'a demandé et qu'elle est apprise. */
+export const carte = (x) => ecrit(E.regl.capitales && x.length === 1 && a(x) ? `${x} ${x.toUpperCase()}` : x).svg;
+export const zik = (oui) => { try { S.musique(oui && E.regl.musique > 0); } catch (e) { panne(e); } };
 export const boumFx = () => S.bruitage('boum', S.fx.boing);
 export function boum(ou) { const d = document.createElement('div'); d.className = 'boumw'; d.innerHTML = BOUM; const r = ou && ou.getBoundingClientRect(); d.style.left = r ? r.left + r.width / 2 + 'px' : '50%'; d.style.top = r ? r.top + r.height / 2 + 'px' : '45%'; document.body.append(d); setTimeout(() => d.remove(), 700); anime(scene, 'secoue', 500); boumFx(); }
 /** Il faut taper n fois ; si personne ne tape, ça avance tout seul. */

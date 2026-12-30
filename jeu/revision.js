@@ -6,7 +6,7 @@ export const REGLES = {
   retour: 2,                                          // un raté revient deux questions plus loin
   su: { bons: 9, sur: 10, jours: 2 },                 // « su » : 9 des 10 dernières réponses, sur 2 jours différents
   cartes: { peu: 3, plein: 4, des: 4 },               // trois cartes, puis quatre dès que quatre sons sont connus
-  nouveau: { parSeance: 1, amorce: 3, derniers: 3, part: .8, mini: 3, retard: 12 }, // amorce : les trois premiers sons peuvent venir ensemble, car avec un ou deux il n'y a rien à jouer
+  nouveau: { parSeance: 1, amorce: 3, derniers: 3, part: .8, mini: 3, retard: 12, patience: 3, souple: .65 }, // après trois séances sans rien de neuf, on demande un peu moins : piétiner décourage. amorce : les trois premiers sons peuvent venir ensemble, car avec un ou deux il n'y a rien à jouer
   seance: { duree: 10, dodo: 1, reveil: 8, minimum: 4, rates: 3, entre: 2 },        // minutes, questions du réveil, ratés de suite avant de changer de jeu, heures entre deux séances d'un même jour
   premier: { sons: 6, syllabes: 6, mots: 4, bons: 5, suite: 3 },
   gardees: 60,                                        // séances conservées
@@ -32,7 +32,7 @@ export function repondre(f, { bien, jour, avec = '', aide = false, cartes = 4 })
   if (aide) n.aide++; if (avec) n.conf[avec] = (n.conf[avec] || 0) + 1;
   const ok = bien && !aide;
   if (ok) {
-    n.ok++; n.suite++; if (n.jours.at(-1) !== jour) n.jours = [...n.jours, jour].slice(-5);
+    n.ok++; n.suite++; n.lu = n.lu || jour; if (n.jours.at(-1) !== jour) n.jours = [...n.jours, jour].slice(-5);
     if (n.du <= jour && n.monte !== jour) { n.boite = Math.min(5, n.boite + 1); n.monte = jour; } // un palier au plus par jour, et seulement quand la révision est due
     if (n.du <= jour) n.du = plus(jour, REGLES.delais[n.boite]);
   } else { n.rate++; n.suite = 0; n.boite = Math.max(0, n.boite - REGLES.chute); n.du = jour; }
@@ -68,10 +68,13 @@ export function leurres(q, pool, n, { fiche, voisins = () => [], commun = () => 
 }
 export const combien = (nSons) => (nSons >= REGLES.cartes.des ? REGLES.cartes.plein : REGLES.cartes.peu);
 /** Un nouveau son est-il permis ? Un par séance, et seulement si les derniers tiennent et que les révisions ne débordent pas. */
-export function nouveauPermis({ sons, fiches, retard, nouveaux }) {
+export function nouveauPermis({ sons, fiches, retard, nouveaux, creux = 0 }) {
   const R = REGLES.nouveau; if (nouveaux >= R.parSeance && sons.length >= R.amorce) return false; if (retard >= R.retard) return false;
-  return sons.slice(-R.derniers).every((q) => { const f = fiches(q); return f && f.dern.length >= R.mini && bons(f) >= R.part * f.dern.length; });
+  return sons.slice(-R.derniers).every((q) => { const f = fiches(q); return f && f.dern.length >= R.mini && bons(f) >= (creux >= R.patience ? R.souple : R.part) * f.dern.length; });
 }
+
+/** Combien de séances de suite sans son nouveau. */
+export const sansNeuf = (seances) => { let n = 0; while (n < seances.length && !seances.at(-1 - n).nouveau.length) n++; return n; };
 
 /* ---------- le plan de la séance ---------- */
 export const nouvelleSeance = (jour) => ({ jour, min: 0, nouveau: [], justes: 0, total: 0, gags: [], faits: [], rates: 0, facile: false });
@@ -79,7 +82,7 @@ export const nouvelleSeance = (jour) => ({ jour, min: 0, nouveau: [], justes: 0,
  * L'activité suivante. P : le parcours [[genre, valeur]…] ; pas : la place dedans ; vus : ce qui est déjà acquis ; s : la séance en cours.
  * Rend { k, v, pas } : pas n'est donné que si l'activité vient du parcours et le fait avancer.
  */
-export function prochain({ P, pas, vus, sons, revisables, mots, fiches, s, jour, duree = REGLES.seance.duree }) {
+export function prochain({ P, pas, vus, sons, revisables, mots, fiches, s, jour, duree = REGLES.seance.duree, creux = 0 }) {
   const reste = duree - s.min, fait = (k) => s.faits.filter((x) => x === k).length, dernier = s.faits.at(-1);
   if (reste <= REGLES.seance.dodo) return { k: 'dodo' };
   const tient = (k) => DUREES[k] <= reste - REGLES.seance.dodo + .75;
@@ -87,7 +90,7 @@ export function prochain({ P, pas, vus, sons, revisables, mots, fiches, s, jour,
   if (!s.faits.length && revisables.length > 2) return { k: 'jeu', v: Math.max(REGLES.seance.minimum, Math.min(REGLES.seance.reveil, retard)) }; // le réveil de l'île
   if (s.facile && sons.length) return { k: vus.some((q) => q.length === 2) ? 'glisse' : 'jeu', v: 3, facile: true };
   while (pas < P.length && ['lettre', 'syl', 'mot'].includes(P[pas][0]) && vus.includes(P[pas][1])) pas++;
-  if (pas < P.length) { const [k, v] = P[pas], permis = k !== 'lettre' || nouveauPermis({ sons, fiches, retard, nouveaux: s.nouveau.length }); if (permis && tient(k) && !(k === 'jeu' && dernier === 'jeu')) return { k, v, pas }; if (permis && k === 'jeu') return prochain({ P, pas: pas + 1, vus, sons, revisables, mots, fiches, s, jour, duree }); }
+  if (pas < P.length) { const [k, v] = P[pas], permis = k !== 'lettre' || nouveauPermis({ sons, fiches, retard, nouveaux: s.nouveau.length, creux }); if (permis && tient(k) && !(k === 'jeu' && dernier === 'jeu')) return { k, v, pas }; if (permis && k === 'jeu') return prochain({ P, pas: pas + 1, vus, sons, revisables, mots, fiches, s, jour, duree, creux }); }
   // rien de neuf à montrer : on consolide, en changeant de jeu à chaque fois ; lire d'abord
   const passe = (k) => P.slice(0, pas).some((x) => x[0] === k), choix = [];
   if (passe('phrase')) choix.push('phrase'); if (passe('zinzin')) choix.push('zinzin'); if (mots.length > 1) choix.push('lis'); if (revisables.length) choix.push('jeu'); if (revisables.some((q) => q.length > 1)) choix.push('glisse');

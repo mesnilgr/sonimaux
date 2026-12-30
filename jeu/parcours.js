@@ -2,7 +2,7 @@
 import { S, $, gen, nouvelEcran, pause, dit, pose, consigne, etoile, anime, zik, tape, points } from './outils.js';
 import { MOTS, PARCOURS, DIRE, estSon } from './contenu.js';
 import { E, garde, fiche, lettres, syllabes, jourDe } from './etat.js';
-import { prochain, nouvelleSeance, serie, dort, REGLES } from './revision.js';
+import { prochain, sansNeuf, nouvelleSeance, serie, dort, REGLES } from './revision.js';
 import { chapeau, COFFRE } from './gags.js';
 import { ile } from './ecrans/ile.js';
 import { attrape } from './ecrans/chasse.js';
@@ -25,13 +25,15 @@ const JEUX = {
   lettre: async (l) => { await attrape(l); E.cours.nouveau.push(l); }, syl: fusion, mot: invoque, lis: lisEtTrouve, troupe, phrase: (v) => phrase(phraseAuChoix(v)), zinzin: vraiOuZinzin, etape: coffre,
   jeu: (n, x) => revise(n, { facile: x.facile, fini: auBout }), glisse: async () => { for (const q of serie(syllabes(), fiche, Math.min(2, syllabes().length), jourDe())) await glisseSeule(q); },
 };
+/** Ce qu'on garde d'une séance. */
+export const range = (s) => { const x = { ...s, min: Math.round(s.min * 10) / 10 }; for (const k of ['faits', 'facile', 'rates']) delete x[k]; return x; };
 export async function joue() {
   if (endormie()) return ile(); nouvelEcran(); const g = gen, jour = jourDe(); $('#bIle').hidden = false; zik(false); S.prechauffe(['boum', 'rot', 'croque', 'rire']);
-  if (E.cours && E.cours.jour !== jour) { if (E.cours.total) { const { faits, facile, rates, ...s } = E.cours; E.seances = [...E.seances, { ...s, min: Math.round(s.min * 10) / 10 }].slice(-REGLES.gardees); } E.cours = null; } // une séance laissée en plan un autre jour compte, sans suite
+  if (E.cours && E.cours.jour !== jour) { if (E.cours.total) { E.seances = [...E.seances, range(E.cours)].slice(-REGLES.gardees); } E.cours = null; } // une séance laissée en plan un autre jour compte, sans suite
   if (!E.cours) E.cours = nouvelleSeance(jour); joueEn = g; geste = vu = Date.now(); garde();
   if (!E.premier) { await dit('Bienvenue sur l’île des Sonimaux !'); points(); await premierJour(); E.cours.faits.push('premier'); garde(); }
   while (g === gen) {
-    points(); const x = prochain({ P: PARCOURS, pas: E.pas, vus: E.eu, sons: lettres(), revisables: E.eu.filter((q) => estSon(q) || DIRE[q]), mots: E.eu.filter((q) => MOTS[q]), fiches: fiche, s: E.cours, jour, duree: E.regl.duree });
+    points(); const x = prochain({ P: PARCOURS, pas: E.pas, vus: E.eu, sons: lettres(), revisables: E.eu.filter((q) => estSon(q) || DIRE[q]), mots: E.eu.filter((q) => MOTS[q]), fiches: fiche, s: E.cours, jour, duree: E.regl.duree, creux: sansNeuf(E.seances) });
     if (x.k === 'dodo') return dodo();
     E.cours.facile = false; await JEUX[x.k](x.v, x); if (x.pas !== undefined) E.pas = x.pas + 1; E.cours.faits.push(x.k); garde();
   }

@@ -1,11 +1,10 @@
 // gobe.js — Gobe-Tout réclame un son ou une syllabe, on lui lance la bonne carte
-import { S, $, $$, scene, mele, att, pause, sur1, dit, ecritSeul, pose, consigne, sonDe, fond, etoile, anime } from '../outils.js';
+import { S, $, $$, scene, carte, mele, att, pause, sur1, dit, ecritSeul, pose, consigne, sonDe, fond, etoile, anime } from '../outils.js';
 import { TOUT, estSon, DIRE, enCommun, voisins } from '../contenu.js';
 import { E, lettres, syllabes, note, fiche, jourDe } from '../etat.js';
 import { REGLES, serie, leurres, combien } from '../revision.js';
 import { MONSTRE } from '../banque.js';
 import { GOBE } from '../gags.js';
-import { ecrit } from '../dessins.js';
 let repu = 0, tetes = 0; const regals = [];
 // la bonne réponse a le grand spectacle ; aucun numéro ne revient avant que tous soient passés
 const REGALS = [
@@ -17,7 +16,7 @@ const REGALS = [
   async (G) => { anime(G, 'saute', 700); await sur1(() => S.parle(MONSTRE[2]), 2000); anime(G, 'gelee', 700); },
 ];
 /** Le monstre et ses cartes. */
-export const table = (cartes, v = repu) => pose(`<button class="gobe" id="hp" style="--v:${v}" aria-label="Réécouter">${GOBE}</button><div class="cartes n${cartes.length}">${cartes.map((x) => `<button data-l="${x}" aria-label="${x}">${ecrit(x).svg}</button>`).join('')}</div>`, 'question');
+export const table = (cartes, v = repu) => pose(`<button class="gobe" id="hp" style="--v:${v}" aria-label="Réécouter">${GOBE}</button><div class="cartes n${cartes.length}">${cartes.map((x) => `<button data-l="${x}" aria-label="${x}">${carte(x)}</button>`).join('')}</div>`, 'question');
 /** La carte vole jusqu'à la gueule. */
 export async function vole(b, G) { const x = b.getBoundingClientRect(), y = G.getBoundingClientRect(); b.style.transition = 'transform .32s cubic-bezier(.4,-.4,.8,1)'; b.style.transform = `translate(${y.left + y.width / 2 - x.left - x.width / 2}px,${y.top + y.height * .66 - x.top - x.height / 2}px) scale(.35)`; b.style.zIndex = 4; G.classList.add('grand'); await pause(330); G.classList.remove('grand'); }
 

@@ -41,7 +41,7 @@ while(Date.now()-t0<+(process.env.MAX||900)*1000){
   await p.waitForTimeout(120);
 }
 if(tag==='pad'){await p.waitForTimeout(500);await p.click('#labo');await p.waitForTimeout(300);for(const [x,y] of [['l','a'],['a','l'],['s','s'],['s','m']]){await p.click(`.cartes [data-l="${x}"]`);await p.waitForTimeout(200);await p.click(`.cartes [data-l="${y}"]`);await p.waitForTimeout(1900);await shot('labo'+x+y);await p.waitForTimeout(2600)}
- await p.click('#bIle');await p.focus('#bPar');await p.keyboard.press('Enter');await p.waitForTimeout(300);await shot('parents');
+ await p.click('#bIle');await p.focus('#bPar');await p.keyboard.press('Enter');await p.waitForTimeout(300);await shot('parents');await p.click('#t-voix');
  // un fichier audio de parent : 1,5 s de son tenu
  const sr=22050,n=sr*2,buf=Buffer.alloc(44+n*2);buf.write('RIFF',0);buf.writeUInt32LE(36+n*2,4);buf.write('WAVEfmt ',8);buf.writeUInt32LE(16,16);buf.writeUInt16LE(1,20);buf.writeUInt16LE(1,22);buf.writeUInt32LE(sr,24);buf.writeUInt32LE(sr*2,28);buf.writeUInt16LE(2,32);buf.writeUInt16LE(16,34);buf.write('data',36);buf.writeUInt32LE(n*2,40);for(let i=0;i<n;i++)buf.writeInt16LE(i>5000&&i<38000?Math.sin(i*.06)*9000:0,44+i*2);
  await p.setInputFiles('#f-m',{name:'m.wav',mimeType:'audio/wav',buffer:buf});await p.waitForTimeout(800);console.log('import:',await p.textContent('#pMsg'));

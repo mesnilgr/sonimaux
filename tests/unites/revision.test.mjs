@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { REGLES, DUREES, plus, repondre, vierge, su, etat, serie, dur, leurres, combien, nouvelleSeance, prochain, plusSur, enRetard, acquis, perdu, sautee, dort } from '../../jeu/revision.js';
+import { REGLES, DUREES, plus, repondre, vierge, su, etat, serie, dur, leurres, combien, nouvelleSeance, prochain, sansNeuf, plusSur, enRetard, acquis, perdu, sautee, dort } from '../../jeu/revision.js';
 import { PARCOURS, MONDES, voisins, enCommun } from '../../jeu/contenu.js';
 let g = 1; const alea = () => { g = (g * 1664525 + 1013904223) % 4294967296; return g / 4294967296; }; // un hasard qui se rejoue à l'identique
 const J0 = '2027-01-04';
@@ -11,7 +11,7 @@ function vie({ P = PARCOURS, jours = 30, choisit, parJour = 1, duree = 10, lent 
     const demande = (q, m = 4) => { const lettre = sons().includes(q), pool = lettre ? sons() : E.eu.filter(sylOu), L = leurres(q, pool.length > 2 ? pool : [...pool, ...'xyz'], combien(sons().length) - 1, { fiche: F(q), voisins, commun: enCommun, alea }), c = choisit(q, [q, ...L], t); questions.push({ t, q, cartes: [q, ...L], c }); E.fiches[q] = repondre(F(q), { bien: c === q, avec: c === q ? '' : c, jour, cartes: L.length + 1 }); s.total++; s.justes += c === q; s.min += .15 * lent * m / 4; return c === q; };
     let fin = false, garde = 0;
     while (!fin && garde++ < 200) {
-      const x = prochain({ P, pas: E.pas, vus: E.eu, sons: sons(), revisables: E.eu.filter((q) => q.length < 3), mots: E.eu.filter((q) => q.length > 2), fiches: F, s, jour, duree }); assert.ok(x, 'toujours une suite');
+      const x = prochain({ P, pas: E.pas, vus: E.eu, sons: sons(), revisables: E.eu.filter((q) => q.length < 3), mots: E.eu.filter((q) => q.length > 2), fiches: F, s, jour, duree, creux: sansNeuf(seances) }); assert.ok(x, 'toujours une suite');
       if (x.k === 'dodo') { const q = plusSur(E.eu.filter((y) => y.length < 3), F); s.dernier = q; s.min += .5 * lent; fin = true; break; }
       s.facile = false; const avant = s.min;
       if (x.k === 'lettre') { E.eu.push(x.v); s.nouveau.push(x.v); E.fiches[x.v] = repondre(F(x.v), { bien: choisit(x.v, [x.v, 'x', 'y', 'z'], t) === x.v, jour }); }
@@ -42,6 +42,7 @@ test('un enfant qui réussit neuf fois sur dix avance, un son par séance au plu
   const r = vie({ choisit: juste(.9) }); assert.equal(r.E.eu.filter((q) => q.length === 1).length, 6); r.seances.forEach((s, i) => assert.ok(s.nouveau.length <= (i ? 1 : 3), `séance ${i + 1} : ${s.nouveau}`));
   console.log('# sons nouveaux par séance :', r.seances.slice(0, 8).map((s) => s.nouveau.join('') || '-').join(' ')); assert.ok(r.E.eu.filter((q) => (r.E.fiches[q] || {}).solide).length >= 4);
 });
+test('un enfant qui réussit sept fois sur dix ne piétine pas', () => { let n = 0; for (let i = 0; i < 100; i++) n += vie({ choisit: juste(.7) }).E.eu.filter((q) => q.length === 1).length === 6; assert.ok(n >= 90, `${n} sur 100 ont rencontré les six sons en trente jours`); });
 test('une séance de dix minutes s’arrête entre 8 et 12, et une de cinq ou quinze suit son réglage', () => {
   for (const [duree, a, b] of [[10, 8, 12], [5, 3.5, 7], [15, 13, 17]]) for (const lent of [.8, 1, 1.35]) for (const p of [.35, .7, 1]) { const r = vie({ jours: 12, choisit: juste(p), duree, lent }); r.seances.forEach((s, i) => assert.ok(s.min >= a && s.min <= b && s.dernier, `durée ${duree}, lenteur ${lent}, réussite ${p}, séance ${i + 1} : ${s.min.toFixed(1)} min`)); }
 });

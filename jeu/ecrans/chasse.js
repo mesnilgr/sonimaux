@@ -1,7 +1,7 @@
 // chasse.js — attraper une lettre : à l’oreille, puis à l’œil
 import { S, $, $$, mele, att, sur1, dit, pose, consigne, sonDe, etoile, anime } from '../outils.js';
 import { SONS, TOUT } from '../contenu.js';
-import { gagne, lettres } from '../etat.js';
+import { E, gagne, lettres } from '../etat.js';
 import { SURPRISES } from '../gags.js';
 import { bete, ecrit, TRAIT, buisson, ico } from '../dessins.js';
 import { bulles } from '../ecrans/bulles.js';
@@ -25,7 +25,7 @@ export async function attrape(l) {
   }));
   consigne(null); b0.classList.add('sort'); etoile(1); S.bruitage('rebond', S.fx.boing); await sonDe(l); S.fx.bien();
   // b) la créature montre la lettre de son ventre
-  pose(`<div class="portrait"><div class="vedette">${bete(l)}</div><div class="carte" style="color:${TRAIT[l]}">${ecrit(l).svg}</div></div>`, 'montre');
+  pose(`<div class="portrait"><div class="vedette">${bete(l)}</div><div class="carte" style="color:${TRAIT[l]}">${ecrit(E.regl.capitales ? `${l} ${l.toUpperCase()}` : l).svg}</div></div>`, 'montre');
   await dit(SONS[l].voici);
   anime($('.vedette'), 'saute'); await sonDe(l); anime($('.carte'), 'bat', 1000); await sonDe(l);
   await bulles(l); gagne(l); etoile(1);
