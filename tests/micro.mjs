@@ -1,0 +1,23 @@
+import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
+const { chromium } = createRequire(import.meta.url)('playwright-core');const R=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.mp3':'audio/mpeg','.wav':'audio/wav'};
+http.createServer((q,s)=>{const f=path.join(R,q.url==='/'?'index.html':q.url);if(!fs.existsSync(f)){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[path.extname(f)]||'x'});s.end(fs.readFileSync(f))}).listen(8097);
+const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/opt/pw-browsers/chromium',args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+R+'/jeu/son/pur-m.wav']});
+fs.mkdirSync(R+'/tests/ecrans',{recursive:true});const base={};const ecoute=new Set();// le compte simulé, commun aux deux appareils
+const page=async(o,mic)=>{const c=await b.newContext({...o,permissions:mic?['microphone']:[]});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.route(/googleapis/,r=>r.abort());
+ await p.exposeFunction('__set',(id,d)=>{base[id]=d;ecoute.forEach(f=>f())});await p.exposeFunction('__del',(id)=>{delete base[id];ecoute.forEach(f=>f())});await p.exposeFunction('__tout',()=>base);
+ ecoute.add(()=>p.evaluate(()=>window.__maj&&window.__maj()).catch(()=>{}));
+ await p.addInitScript(()=>{const fait=[];window.__maj=async()=>{const t=await window.__tout();fait.forEach(f=>f({docs:Object.keys(t).map(id=>({id,exists:true,data:()=>Object.freeze(t[id])})),metadata:{fromCache:false,hasPendingWrites:false}}))};
+  window.claude={use:async n=>n==='user'?{id:async()=>'u1'}:n==='db'?{collection:k=>{if(k!=='data/users/u1')throw new TypeError(k);return{doc:id=>({set:d=>window.__set(id,d),delete:()=>window.__del(id)}),onSnapshot:f=>{fait.push(f);window.__maj();return()=>{}}}}}:null}});
+ await p.goto('http://localhost:8097/');await p.waitForTimeout(400);return p};
+const parents=async p=>{await p.click('#go').catch(()=>{});await p.waitForTimeout(700);await p.evaluate(()=>{document.querySelector('#bPar').dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}))});await p.waitForTimeout(400)};
+const etat=p=>p.evaluate(()=>({voix:[...document.querySelectorAll('.voix li')].map(l=>l.querySelector('small').textContent).join(','),avis:[...document.querySelectorAll('.avis')].map(x=>x.textContent).join(''),enr:document.querySelectorAll('[data-e]').length,note:!!document.querySelector('.note'),msg:document.querySelector('#pMsg').textContent}));
+const app=await page({viewport:{width:412,height:760},hasTouch:true,isMobile:true,userAgent:'Mozilla/5.0 (Linux; Android 14; Pixel 7; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/130.0 Mobile Safari/537.36'},false);await parents(app);console.log('app avant',await etat(app));
+const nav=await page({viewport:{width:1280,height:800}},true);await parents(nav);console.log('ordi avant',await etat(nav));
+await nav.click('[data-e="m"]');await nav.waitForTimeout(900);await nav.screenshot({path:R+'/tests/ecrans/mic1.png'});await nav.waitForSelector('[data-o="m"]',{timeout:12000}).catch(()=>console.log('PAS ENREGISTRÉ'));console.log('ordi après',await etat(nav));await nav.screenshot({path:R+'/tests/ecrans/mic2.png'});
+console.log('fiche',Object.entries(base).map(([k,v])=>k+' '+Math.round(v.son.length/1024)+' Ko '+(v.son.length*.75/2/v.hz).toFixed(2)+' s'));
+await app.waitForTimeout(500);console.log('app après',await etat(app));await app.screenshot({path:R+'/tests/ecrans/mic3.png'});
+const q=await app.evaluate(()=>{const e=window.__sonimaux.S.enreg.m;let s=0;const d=e.getChannelData(0);for(const v of d)s+=v*v;return[e.duration.toFixed(2),Math.sqrt(s/d.length).toFixed(3)]});console.log('son dans l\'app : durée, niveau',q);
+await app.reload();await app.waitForTimeout(600);await parents(app);console.log('app rechargée',(await etat(app)).voix);
+await nav.click('[data-o="m"]');await nav.waitForTimeout(700);console.log('effacé : ordi',(await etat(nav)).voix,'| app',(await etat(app)).voix);
+const ref=await page({viewport:{width:1280,height:800}},false);await ref.evaluate(()=>{navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('x','NotAllowedError'))});await parents(ref);await ref.click('[data-e="a"]');await ref.waitForTimeout(400);console.log('refus',await etat(ref));await ref.reload();await ref.waitForTimeout(700);console.log('après rechargement',await ref.evaluate(()=>[document.querySelector('#parents').open,[...document.querySelectorAll('.avis')].map(x=>x.textContent).join('')]));
+await b.close();process.exit();

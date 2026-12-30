@@ -1,0 +1,38 @@
+# Les Sonimaux
+
+Un jeu pour apprendre à lire en français : reconnaître les lettres, entendre leurs sons, les fondre en syllabes, puis lire des mots simples. Pas de tracé.
+
+Jouer : https://mesnilgr.github.io/sonimaux/
+
+## Le jeu
+
+L'enfant écoute un cri dans les buissons, attrape la bonne lettre et apprivoise la créature qui fait ce son. Il pousse ensuite deux créatures l'une contre l'autre pour former une syllabe, nourrit le monstre Gobe-Tout avec ce qu'il lit, et ouvre des coffres à chapeaux.
+
+- Sons : a, i, o, s, l, m
+- Syllabes : sa, si, so, la, li, lo, ma, mi, mo
+- Mots : ami, lama, solo
+
+Aucun écran ne demande de savoir lire une consigne : une voix parle et une main montre le geste.
+
+## Le coin des parents
+
+Appui d'une seconde sur « Parents ». On peut y enregistrer sa propre voix pour les six sons, changer d'étape, couper la musique ou recommencer.
+
+Sur ce site, la partie et les voix enregistrées restent dans le navigateur de l'appareil. Rien n'est envoyé, et aucune voix de parent n'est dans ce dépôt.
+
+## Le code
+
+Site statique, sans étape de build, servi tel quel par GitHub Pages (branche `main`, dossier racine).
+
+- `jeu/jeu.js` : le parcours et les écrans
+- `jeu/gags.js` : le monstre, les coffres et les autres bêtises
+- `jeu/sons.js` : les voix, les sons tenus et leur fusion, l'enregistrement
+- `jeu/banque.js` : le texte de chaque voix et son fichier
+- `jeu/son/` : voix générées (ElevenLabs), bruitages et musique
+- `jeu/dessins.js`, `jeu/letters.js` : les dessins et les lettres, en SVG
+
+Le même code tourne aussi comme artifact Claude. Là seulement, les voix enregistrées suivent le compte (`relie` dans `sons.js`).
+
+Essayer en local : `python3 -m http.server`, puis ouvrir http://localhost:8000
+
+Tests : `npm install`, puis `npm test` (variable `CHROMIUM` : chemin du navigateur).
