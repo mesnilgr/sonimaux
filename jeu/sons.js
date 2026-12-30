@@ -11,9 +11,11 @@ const F = { // fréquences et forces des quatre résonances, puis force de la vo
 import { DIT, VITESSE } from './banque.js';
 import { TOUT as LETTRES } from './contenu.js';
 const timbre = (l) => F[l] || F.o; // un son sans timbre fabriqué ne fait jamais d'erreur
+// nouvelles prises de a, l et m, à l'essai avec ?sons=1, 2 ou 3 en attendant le choix du parent
+const VOIX = Math.min(3, Math.floor(+new URLSearchParams(location.search).get('sons')) || 0), NEUFS = ['a', 'l', 'm'];
 let ctx = null, out = null, bruit = null, tts = null;
 /** Le son pur du jeu pour une lettre : utilisé tant qu'un parent n'a pas enregistré le sien. */
-async function pur(l) { const b = await clip('pur-' + l); if (b && !brut[l]) enreg[l] = b; } // déjà en boucle exacte
+async function pur(l) { const b = VOIX && NEUFS.includes(l) && await clip(`pur-v${VOIX}-${l}`) || await clip('pur-' + l); if (b && !brut[l]) enreg[l] = b; } // déjà en boucle exacte
 /** Trois volumes séparés, réglés par le parent. */
 export const volumes = { musique: .3, voix: 1, bruits: .8 };
 export const enreg = {};           // lettre -> AudioBuffer (voix du parent)
@@ -88,7 +90,14 @@ export function coupe() { if (enCours) enCours.fin(.05); tais(); }
 
 const attends = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Le cri d'une lettre, tenu un moment. */
-export async function cri(l, ms = 900, fort = 1) { const v = chante(l, fort); await attends(ms); v.fin(); await attends(120); }
+export async function cri(l, ms = 900, fort = 1) {
+  const b = VOIX && NEUFS.includes(l) && !brut[l] && await Promise.race([clip(`cri-v${VOIX}-${l}`), attends(1200)]);
+  if (b) { // la prise entière, avec son début et sa fin naturels
+    coupe(); const { s, g } = lance(b, { vol: fort * volumes.voix }); let stop; const arret = new Promise((r) => { stop = r; });
+    const moi = { mix() {}, fin(d = .09) { if (enCours === moi) enCours = null; g.gain.setTargetAtTime(0, ctx.currentTime, d / 3); setTimeout(() => { try { s.stop(); } catch (e) { /* déjà fini */ } }, d * 1000 + 150); stop(); } };
+    enCours = moi; await Promise.race([attends(b.duration * 1000), arret]); if (enCours === moi) enCours = null; await attends(60); return;
+  }
+  const v = chante(l, fort); await attends(ms); v.fin(); await attends(120); }
 /** Plusieurs sons fondus : « sa », « lama ». */
 export async function fond(lettres, ms = 330) {
   const v = chante(lettres[0]); await attends(ms);
