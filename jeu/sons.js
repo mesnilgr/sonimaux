@@ -8,8 +8,9 @@ const F = { // fréquences et forces des quatre résonances, puis force de la vo
   m: { f: [270, 1050, 2300, 3300], g: [.95, .07, .04, .01], v: .75, n: 0 },
   s: { f: [370, 1500, 2800, 3700], g: [.3, .1, .05, .02], v: 0, n: .15 },
 };
-export const LETTRES = Object.keys(F);
 import { DIT, VITESSE } from './banque.js';
+import { TOUT as LETTRES } from './contenu.js';
+const timbre = (l) => F[l] || F.o; // un son sans timbre fabriqué ne fait jamais d'erreur
 let ctx = null, out = null, bruit = null, tts = null;
 /** Le son pur du jeu pour une lettre : utilisé tant qu'un parent n'a pas enregistré le sien. */
 async function pur(l) { const b = await clip('pur-' + l); if (b && !brut[l]) enreg[l] = b; } // déjà en boucle exacte
@@ -58,7 +59,7 @@ export function chante(l) {
       let ps = 0; for (const k in poids) { if (enreg[k]) va(piste(k).gain, poids[k]); else ps += poids[k]; }
       if (ps > 0) synth();
       if (gv) {
-        const A = F[enreg[a] ? b : a], B = F[enreg[b] ? a : b], u = enreg[a] || enreg[b] ? 0 : (a === b ? 0 : w), m = (x, y) => x + (y - x) * u;
+        const A = timbre(enreg[a] ? b : a), B = timbre(enreg[b] ? a : b), u = enreg[a] || enreg[b] ? 0 : (a === b ? 0 : w), m = (x, y) => x + (y - x) * u;
         bandes.forEach(([f, g], i) => { va(f.frequency, m(A.f[i], B.f[i])); va(g.gain, m(A.g[i], B.g[i]) * 1.5); });
         va(gv.gain, m(A.v, B.v) * ps * .5); va(gn.gain, m(A.n, B.n) * ps);
       }

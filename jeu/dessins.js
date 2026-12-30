@@ -1,14 +1,16 @@
 // dessins.js — tout est dessiné ici, en SVG léger (boîte 200 × 200). La lettre du ventre est tracée avec un seul modèle pour tout le jeu, le a rond de l'école.
 import { glyph } from './letters.js';
+import { sonsDe } from './graphemes.js';
 const r = (n) => Math.round(n * 100) / 100;
 
-/** Un mot écrit en script : { svg, xs } où xs donne le milieu de chaque lettre (0 à 1). */
+/** Un mot écrit en script : { svg, xs } où xs donne le milieu de chaque son (0 à 1). « ou » reste collé, d'une seule couleur. */
 export function ecrit(mot, { couleurs = [], ep = .2 } = {}) {
   let x = .3, out = ''; const mil = [];
-  [...mot].forEach((c, i) => {
+  sonsDe(mot).forEach((s, i) => { const debut = x; [...s].forEach((c, k) => { if (k) x -= .2;
     const g = glyph(c);
     const d = g.strokes.map((s) => s.dot ? `M${r(x + s.pts[0].x)} ${r(2.2 - s.pts[0].y)}h.01` : 'M' + s.pts.filter((_, k) => k % 2 === 0 || k === s.pts.length - 1).map((p) => `${r(x + p.x)} ${r(2.2 - p.y)}`).join('L')).join('');
-    out += `<path d="${d}" stroke="${couleurs[i] || 'currentColor'}"/>`; mil.push(x + g.w / 2); x += g.w + .42;
+    out += `<path d="${d}" stroke="${couleurs[i] || 'currentColor'}"/>`; x += g.w + .42; });
+    mil.push((debut + x - .42) / 2);
   });
   const W = r(x - .42 + .3);
   return { xs: mil.map((m) => m / W), ratio: W / 2.5, svg: `<svg class="mot" viewBox="0 0 ${W} 2.5" role="img" aria-label="${mot}" fill="none" stroke-width="${ep}" stroke-linecap="round" stroke-linejoin="round">${out}</svg>` };
@@ -36,8 +38,8 @@ export const NOMS = { a: 'Abeille', i: 'Iguane', o: 'Otarie', s: 'Serpent', l: '
 const boite = (x, cl, nom) => `<svg class="bete ${cl}" viewBox="-6 -16 212 212" role="img" aria-label="${nom}">${x}</svg>`;
 /** Un Sonimal : une lettre, ou une syllabe (le corps de la consonne, les parures de la voyelle). */
 export function bete(q) {
-  if (q.length === 1) return boite((PARURE[q] ? PARURE[q].dos : '') + CORPS[q](q) + (PARURE[q] ? PARURE[q].tete : ''), 'b-' + q, q);
-  const voy = [...q].find((c) => PARURE[c]), con = [...q].find((c) => !PARURE[c]);
+  const sons = sonsDe(q); if (sons.length === 1) return boite((PARURE[q] ? PARURE[q].dos : '') + CORPS[q](q) + (PARURE[q] ? PARURE[q].tete : ''), 'b-' + q, q);
+  const voy = sons.find((c) => PARURE[c]), con = sons.find((c) => !PARURE[c]);
   return boite(PARURE[voy].dos + CORPS[con](q) + PARURE[voy].tete, 'b-' + con + ' hyb', q);
 }
 export const oeuf = (c1 = '#ffc21a', c2 = '#ff5a3c') => `<svg class="oeuf" viewBox="0 0 120 150" role="img" aria-label="œuf"><path d="M60 6c30 0 52 48 52 82s-22 56-52 56S8 122 8 88 30 6 60 6z" fill="#fff3dc"/><path d="M8 88c0 34 22 56 52 56 14 0 26-5 35-13-46 4-74-22-78-72-6 11-9 21-9 29z" fill="#ead5b4"/><circle cx="44" cy="56" r="10" fill="${c1}"/><circle cx="82" cy="78" r="13" fill="${c2}"/><circle cx="46" cy="102" r="12" fill="${c2}"/><circle cx="76" cy="120" r="7" fill="${c1}"/><path class="fente" d="M10 82l18 10 14-14 16 16 16-16 16 14 20-10" fill="none" stroke="#2b1b3d" stroke-width="4" stroke-linejoin="round"/></svg>`;

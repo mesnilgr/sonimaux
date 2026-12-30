@@ -24,7 +24,12 @@ Sur ce site, la partie et les voix enregistrées restent dans le navigateur de l
 
 Site statique, sans étape de build, servi tel quel par GitHub Pages (branche `main`, dossier racine).
 
-- `jeu/jeu.js` : le parcours et les écrans
+- `jeu/jeu.js` : le démarrage ; `jeu/parcours.js` : la suite des écrans
+- `jeu/ecrans/` : un fichier par écran ; `jeu/parents/` : le coin des parents
+- `jeu/contenu.js` : sons, syllabes, mots, phrases et mondes. On ajoute à la fin du parcours, on n'insère jamais
+- `jeu/graphemes.js` : découpe un mot en sons (« chou » = ch + ou) et dit s'il se déchiffre
+- `jeu/etat.js` : la partie, dans `sonimaux.v2`. L'ancienne `sonimaux.v1` est convertie et laissée en place
+- `jeu/outils.js` : attendre, parler, dessiner, montrer le geste
 - `jeu/gags.js` : le monstre, les coffres et les autres bêtises
 - `jeu/sons.js` : les voix, les sons tenus et leur fusion, l'enregistrement
 - `jeu/banque.js` : le texte de chaque voix et son fichier
