@@ -22,6 +22,9 @@ const HAUT = { a: 48, i: 30, o: 28, s: 28, l: 36, m: 18 }; // le sommet du crân
 export const coiffe = (svg, l, n) => CHAPEAUX[n] ? svg.replace(/<\/svg>$/, `<g class="chapeau" transform="translate(100 ${HAUT[l] || 30}) rotate(-7)">${CHAPEAUX[n]}</g></svg>`) : svg;
 export const chapeau = (n) => `<svg class="gros-chapeau" viewBox="-75 -90 150 120" aria-hidden="true">${CHAPEAUX[n]}</svg>`;
 
+const BONNET = '<path d="M-42 8Q-38-34 0-38 30-40 52-14 66 2 78 22 58 20 46 6 44 8 42 8 0 20-42 8z" fill="#5b93d6" stroke="#2b1b3d" stroke-width="4" stroke-linejoin="round"/><path d="M-30-10q26-14 56-8M-16-26q18-8 34-4" stroke="#fff3dc" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="80" cy="26" r="11" fill="#fff" stroke="#2b1b3d" stroke-width="4"/><path d="M-46 8q46 16 92 0" stroke="#fff" stroke-width="13" fill="none" stroke-linecap="round"/>';
+export const bonnet = (svg, l) => svg.replace(/<\/svg>$/, `<g class="chapeau" transform="translate(100 ${HAUT[l] || 30}) rotate(-7)">${BONNET}</g></svg>`);
+
 export const COFFRE = `<svg class="coffre" viewBox="0 0 240 200" role="img" aria-label="un coffre"><path d="M26 96h188v82q0 12-12 12H38q-12 0-12-12z" fill="#a5642c" stroke="${enc}" stroke-width="6"/><path d="M60 98v90M180 98v90" stroke="#ffc21a" stroke-width="14"/><g class="couvercle"><path d="M20 98q0-70 60-70h80q60 0 60 70z" fill="#c67c39" stroke="${enc}" stroke-width="6"/><path d="M60 34v62M180 34v62" stroke="#ffc21a" stroke-width="14"/></g><g class="serrure"><rect x="98" y="82" width="44" height="48" rx="10" fill="#ffc21a" stroke="${enc}" stroke-width="6"/><circle cx="120" cy="102" r="7" fill="${enc}"/><path d="M120 104v14" stroke="${enc}" stroke-width="6" stroke-linecap="round"/></g></svg>`;
 
 export const SURPRISES = [

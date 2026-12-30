@@ -3,7 +3,7 @@ import * as Sons from './sons.js';
 import { sonsDe } from './graphemes.js';
 import { DIRE, PARCOURS, estSon } from './contenu.js';
 import { E, garde } from './etat.js';
-import { coiffe, BOUM } from './gags.js';
+import { coiffe, bonnet, BOUM } from './gags.js';
 import { bete, COUL, main, ico, DECOR } from './dessins.js';
 // un son en panne ne doit jamais arrêter le jeu
 const doux = (f) => (...x) => { try { return f(...x); } catch (e) { return undefined; } };
@@ -35,6 +35,8 @@ export function etoile(n = 1) { E.etoiles += n; garde(); const b = $('#etoiles')
 export function anime(el, cl, ms = 700) { if (!el) return; el.classList.remove(cl); void el.getBoundingClientRect(); el.classList.add(cl); setTimeout(() => el.classList.remove(cl), ms); }
 export const BRAVO = ['Bravo !', 'Oui !', 'Super !', 'Bien écouté !', 'Incroyable !', 'Waouh, quelle oreille !'];
 export const vetu = (l) => coiffe(bete(l), l, E.chap ? E.tete[l] ?? -1 : -1); // la créature avec son chapeau
+// le bonnet de nuit de ceux qui dorment
+export const auLit = (l) => bonnet(bete(l), l);
 export const zik = (oui) => { try { S.musique(oui && E.mus !== false); } catch (e) { panne(e); } };
 export const boumFx = () => S.bruitage('boum', S.fx.boing);
 export function boum(ou) { const d = document.createElement('div'); d.className = 'boumw'; d.innerHTML = BOUM; const r = ou && ou.getBoundingClientRect(); d.style.left = r ? r.left + r.width / 2 + 'px' : '50%'; d.style.top = r ? r.top + r.height / 2 + 'px' : '45%'; document.body.append(d); setTimeout(() => d.remove(), 700); anime(scene, 'secoue', 500); boumFx(); }
@@ -46,8 +48,8 @@ export function points() { const fin = PARCOURS.map((p, i) => p[0] === 'etape' ?
 const guide = document.createElement('div'); guide.id = 'guide'; guide.innerHTML = main; guide.hidden = true; document.body.append(guide);
 let calmeDepuis = Date.now(), tour = 0;
 const cible = () => { const c = scene.className, vis = (t) => t.length ? t[tour % t.length] : null;
-  if (c === 'ile') return $('#go'); if (c === 'fete') return $('#suite') || $('#ret');
-  if (c === 'chasse') return vis($$('.buissons button:not(.vu)')); if (c === 'bulles') return $(`.bulle:not(.pop)[data-l="${scene.dataset.but}"]`);
+  if (c === 'ile') return $('#go'); if (c === 'fete' || c === 'dodo') return $('#suite') || $('#ret');
+  if (c === 'chasse') return vis($$('.buissons button:not(.vu)')); if (c === 'bulles') return $('.guide');
   if (c === 'question') return vis([$('#hp'), ...$$('.cartes button:not(:disabled)')].filter(Boolean)); if (c === 'coffrew') return $('#tresor'); if (c === 'fusion' && $('.nait .oeuf')) return $('.eclosion'); if (c === 'zinzins') return vis($$('.portes button:not(:disabled)')); if (c === 'phrase') return vis($$('.choix .place:not(:disabled),.scenes button:not(:disabled)')); if (c === 'labo') return vis($$('.cartes button')); return null; };
 addEventListener('pointerdown', () => { calmeDepuis = Date.now(); guide.hidden = true; }, true);
 setInterval(() => { const el = !$('#parents').open && Date.now() - calmeDepuis > 5000 ? cible() : null; if (!el) { guide.hidden = true; return; } tour++; const r = el.getBoundingClientRect(); guide.style.left = r.left + r.width * .5 + 'px'; guide.style.top = r.top + r.height * .55 + 'px'; guide.hidden = false; }, 1500);

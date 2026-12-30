@@ -34,9 +34,9 @@ export function reveille() {
 const doux = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 let enCours = null;
 /** Un cri tenu. mix(a, b, t) glisse du son a (t = 0) au son b (t = 1) ; fin() l'arrête. */
-export function chante(l) {
+export function chante(l, fort = 1) {
   coupe(); if (!ctx) return { mix() {}, fin() {} };
-  const t0 = ctx.currentTime, G = ctx.createGain(); G.gain.setValueAtTime(0, t0); G.gain.linearRampToValueAtTime(1, t0 + .05); G.connect(out);
+  const t0 = ctx.currentTime, G = ctx.createGain(); G.gain.setValueAtTime(0, t0); G.gain.linearRampToValueAtTime(fort, t0 + .05); G.connect(out);
   const vivants = [], S = {}, bandes = [];
   let gv = null, gn = null;
   const synth = () => { // montée seulement si on en a besoin
@@ -72,7 +72,7 @@ export function coupe() { if (enCours) enCours.fin(.05); tais(); }
 
 const attends = (ms) => new Promise((r) => setTimeout(r, ms));
 /** Le cri d'une lettre, tenu un moment. */
-export async function cri(l, ms = 900) { const v = chante(l); await attends(ms); v.fin(); await attends(120); }
+export async function cri(l, ms = 900, fort = 1) { const v = chante(l, fort); await attends(ms); v.fin(); await attends(120); }
 /** Plusieurs sons fondus : « sa », « lama ». */
 export async function fond(lettres, ms = 330) {
   const v = chante(lettres[0]); await attends(ms);

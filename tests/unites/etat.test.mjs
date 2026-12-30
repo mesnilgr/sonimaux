@@ -5,7 +5,7 @@ const V1 = { pas: 14, eu: ['a', 's', 'sa', 'i', 'si', 'l', 'la', 'li', 'm', 'ma'
 test('une partie en cours est reprise entière', () => {
   const b = boite({ [ANCIENNE]: JSON.stringify(V1) }), p = lire(b).profils[0];
   for (const k of ['pas', 'eu', 'etoiles', 'chap', 'tete', 'mus']) assert.deepEqual(p[k], V1[k], k);
-  assert.deepEqual(p.fiches['son:a'], { ok: 5, rate: 1, suite: 3, dern: [1, 1, 1], jours: [] }); assert.equal(p.fiches['syl:sa'].rate, 2);
+  assert.deepEqual(p.fiches['son:a'], { ok: 5, rate: 1, suite: 3, dern: [1, 1, 1], jours: [], boite: 2, du: '', conf: {}, aide: 0 }); assert.equal(p.fiches['syl:sa'].rate, 2);
   assert.equal(b.d[ANCIENNE], JSON.stringify(V1), 'l’ancienne partie reste en place');
 });
 test('la conversion n’a lieu qu’une fois', () => { const t = convertir(V1); t.profils[0].pas = 20; assert.equal(lire(boite({ [ANCIENNE]: JSON.stringify(V1), [CLE]: JSON.stringify(t) })).profils[0].pas, 20); });

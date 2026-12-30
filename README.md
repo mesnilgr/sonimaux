@@ -6,6 +6,8 @@ Jouer : https://mesnilgr.github.io/sonimaux/
 
 ## Le jeu
 
+Une séance dure dix minutes et s'adapte : ce qui est fragile revient, ce qui est su s'espace (1, 3, 7, 21 puis 60 jours), un son nouveau par jour au plus une fois les trois premiers connus. Puis les créatures s'endorment jusqu'à la prochaine fois. Le premier jour, le jeu demande d'abord ce que l'enfant sait déjà.
+
 L'enfant écoute un cri dans les buissons, attrape la bonne lettre et apprivoise la créature qui fait ce son. Il pousse ensuite deux créatures l'une contre l'autre pour former une syllabe, nourrit le monstre Gobe-Tout avec ce qu'il lit, et ouvre des coffres à chapeaux.
 
 - Sons : a, i, o, s, l, m
@@ -24,7 +26,8 @@ Sur ce site, la partie et les voix enregistrées restent dans le navigateur de l
 
 Site statique, sans étape de build, servi tel quel par GitHub Pages (branche `main`, dossier racine).
 
-- `jeu/jeu.js` : le démarrage ; `jeu/parcours.js` : la suite des écrans
+- `jeu/jeu.js` : le démarrage ; `jeu/parcours.js` : la séance, du réveil au dodo
+- `jeu/revision.js` : ce que l'enfant voit ensuite, d'après ce qu'il a réussi. Tous les seuils sont dans `REGLES`, en tête. Aucun écran, aucun son : `tests/unites/revision.test.mjs` y fait jouer des enfants simulés
 - `jeu/ecrans/` : un fichier par écran ; `jeu/parents/` : le coin des parents
 - `jeu/contenu.js` : sons, syllabes, mots, phrases et mondes. On ajoute à la fin du parcours, on n'insère jamais
 - `jeu/graphemes.js` : découpe un mot en sons (« chou » = ch + ou) et dit s'il se déchiffre

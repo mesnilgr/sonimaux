@@ -46,5 +46,5 @@ export async function phrase(p) {
   consigne(null); carte.classList.add('juste'); S.fx.bien(); await pause(500); $('.cartes').innerHTML = ''; scene.classList.add('joue');
   // 4. et ça arrive pour de vrai
   await agit(el(p.qui), p.quoi ? el(p.quoi) : null, false); await dit(p.texte); etoile(3); S.bruitage('hourra', S.fx.fete);
-  note(p.texte, fautes === 0); if (!a(p.texte)) gagne(p.texte); await pause(900);
+  note(p.texte, fautes === 0, { cartes: 3 }); if (!a(p.texte)) gagne(p.texte); await pause(900);
 }

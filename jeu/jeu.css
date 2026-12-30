@@ -105,3 +105,12 @@ dialog{width:min(94vw,760px);max-height:92vh;border:0;border-radius:24px;backgro
 .aplati>*{transform:scale(1.5,.16);transform-origin:50% 100%;transition:transform .12s}.croule>*{animation:croule 2.4s cubic-bezier(.6,0,.5,1)}.croule>:nth-child(2){animation-delay:.12s}.croule>:nth-child(3){animation-delay:.24s}@keyframes croule{0%{transform:none}8%{transform:rotate(-3deg)}16%{transform:rotate(4deg)}45%{transform:translateY(110vh) rotate(24deg)}46%{transform:translateY(-110vh)}85%{transform:translateY(3vh)}100%{transform:none}}
 .montre .carte{max-width:48vw}.relis button{height:clamp(38px,min(9.5vh,10vw),84px)}
 .zoo .ronde{gap:3vmin;max-width:none}.zoo .ronde svg{width:clamp(110px,31vmin,300px)}
+/* la nuit */
+#fond::after{content:"";position:absolute;inset:0;background:rgba(30,18,66,.62);opacity:0;transition:opacity 1.6s;pointer-events:none}.nuit #fond::after{opacity:1}#fond{overflow:hidden}
+.nuit #dit{color:var(--creme)}.dodo .ronde{gap:2vmin 3vmin}.dodo .ronde button{width:clamp(84px,20vmin,200px);position:relative}.dodo .ronde svg{width:100%;animation:none}.dodo .actions{min-height:83px}
+.dort{position:relative}.dort .bete{animation:respire 4.5s ease-in-out infinite!important}.dort .oeil{transform:scaleY(.14);transform-box:fill-box;transform-origin:50% 60%}
+.dort::after{content:"z";position:absolute;right:2%;top:-4%;font-weight:800;font-size:clamp(20px,4vmin,40px);color:var(--creme);animation:zzz 3s ease-in-out infinite}.dort:nth-child(2n)::after{animation-delay:-1s}.dort:nth-child(3n)::after{animation-delay:-2s}
+@keyframes zzz{0%{opacity:0;transform:translate(-8px,14px) scale(.5)}40%{opacity:1}100%{opacity:0;transform:translate(14px,-26px) scale(1.5)}}
+.baille svg{animation:baille 1.5s ease-in-out!important}@keyframes baille{30%{transform:scale(.94,1.14)}60%{transform:scale(1.12,.86)}}.ronfle svg{animation:ronfle 1.4s ease-in-out!important}@keyframes ronfle{50%{transform:scale(1.1,1.06)}}
+.question .n4{flex-wrap:wrap;max-width:min(100%,820px)}dialog [aria-pressed=true]{background:var(--lagon);color:#fff}
+@media(max-width:620px){.question .n4{max-width:300px}.question .n4 button{width:min(34vw,17vh);height:min(34vw,17vh)}}

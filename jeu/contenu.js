@@ -18,6 +18,8 @@ const Maj = (t) => t[0].toUpperCase() + t.slice(1);
 export const PHRASES = [...PRENOMS.map((qui) => ({ texte: `${Maj(qui)} a mal.`, qui, verbe: 'mal' })), ...PRENOMS.flatMap((qui) => PRENOMS.filter((q) => q !== qui).map((quoi) => ({ texte: `${Maj(qui)} a sali ${Maj(quoi)}.`, qui, verbe: 'salir', quoi })))];
 // « Il lit, ça arrive » et les Zinzins : fermé tant que les voix nouvelles ne sont pas approuvées à l'oreille. ?apercu=1 l'ouvre pour essayer.
 export const APERCU = typeof location !== 'undefined' && /[?&]apercu=1/.test(location.search), LIRE = false || APERCU;
+/** Une voix nouvelle n'est entendue qu'une fois approuvée ; d'ici là, une voix déjà validée la remplace, ou rien. */
+export const nouvelle = (texte, sinon = '') => (LIRE ? texte : sinon);
 // comment la voix lit une syllabe entière (de vrais mots français, pour une prononciation sûre)
 export const DIRE = { sa: 'ça', si: 'si', so: 'seau', la: 'la', li: 'lit', lo: 'l’eau', ma: 'ma', mi: 'mie', mo: 'mot' };
 // l'ordre où les choses deviennent lisibles ; la partie retient sa place ici : ajouter à la fin, ne jamais insérer
@@ -49,3 +51,6 @@ export const ZINZINS = MONDES[0].zinzins;
 export const sonsJusqua = (n) => MONDES.filter((m) => m.n <= n).flatMap((m) => m.sons);
 /** Combien de sons deux syllabes ont en commun : plus il y en a, plus elles se confondent. */
 export const enCommun = (x, y) => sonsDe(x).filter((s) => sonsDe(y).includes(s)).length;
+// les sons que l'oreille ou l'œil confondent : ce sont eux qu'on propose comme mauvaises cartes
+const VOISINS = l('m-n f-v ch-j b-d p-b t-d c-g o-ou u-ou i-u é-e on-an an-in s-ch l-r').map((x) => x.split('-'));
+export const voisins = (q) => VOISINS.filter((p) => p.includes(q)).map((p) => p.find((x) => x !== q));

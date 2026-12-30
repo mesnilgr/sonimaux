@@ -16,7 +16,7 @@ async function un(m, premier) {
   const b = await att(new Promise((ok) => { $$('.portes button').forEach((x) => { x.onclick = () => ok(x); }); }));
   consigne(null); $$('.portes button').forEach((x) => { x.disabled = true; }); const bien = (b.dataset.l === 'vrai') === vrai, A = $('.apparition');
   if (bien) b.classList.add('juste'); else { anime(b, 'non'); $(`.portes [data-l="${vrai ? 'vrai' : 'faux'}"]`).classList.add('juste'); S.fx.boing(); }
-  if (vrai) { note(m, bien); A.innerHTML = `<div class="socle">${OBJET[m]}</div>`; S.fx.chute(); await dit(bien ? 'Oui, ça existe ! Au musée !' : 'Celui-là existe pour de vrai.'); await sonDe(m); }
+  if (vrai) { note(m, bien, { cartes: 2 }); A.innerHTML = `<div class="socle">${OBJET[m]}</div>`; S.fx.chute(); await dit(bien ? 'Oui, ça existe ! Au musée !' : 'Celui-là existe pour de vrai.'); await sonDe(m); }
   else {
     boum(A); A.innerHTML = `<div class="nait ne">${zinzin(m)}</div>`; if (!E.zoo.includes(m)) { E.zoo.push(m); garde(); }
     if (bien) { await dit('Ce mot n’existe pas ! C’est un Zinzin !'); anime($('.nait'), hasard(['toupie', 'gelee']), 900); await sur1(() => S.parle(hasard(BLABLA)), 3500); } else await dit('Celui-là, on l’a inventé !');
