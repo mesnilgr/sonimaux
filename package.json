@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "unites": "node --test tests/unites/*.mjs",
-    "test": "npm run unites && node tests/site.mjs && node tests/gestes.mjs && node tests/micro.mjs && node tests/parents.mjs && node tests/partie.mjs 1024 768 pad .3"
+    "test": "npm run unites && node tests/site.mjs && node tests/gestes.mjs && node tests/micro.mjs && node tests/parents.mjs && node tests/reveil.mjs && node tests/partie.mjs 1024 768 pad .3"
   },
   "devDependencies": {
     "playwright-core": "^1.49.0"

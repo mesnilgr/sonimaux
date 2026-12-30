@@ -8,7 +8,8 @@ import { quandRecu, reprend } from './parents/cadre.js';
 
 $('#bIle').onclick = () => { S.fx.tap(); ile(); };
 $('#bRe').onclick = repete;
-addEventListener('pointerdown', S.reveille, { capture: true });
+// Safari ne permet le son qu'au lever du doigt : on demande à chaque étape du geste
+for (const g of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) addEventListener(g, S.reveille, { capture: true });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { S.coupe(); zik(false); } else if (scene.className === 'ile') zik(true); });
 document.addEventListener('contextmenu', (e) => e.preventDefault());
 S.quandSons(quandRecu);

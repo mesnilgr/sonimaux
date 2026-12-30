@@ -19,7 +19,21 @@ export const volumes = { musique: .3, voix: 1, bruits: .8 };
 export const enreg = {};           // lettre -> AudioBuffer (voix du parent)
 const brut = {};                   // lettre -> { rate, data } lus avant que le son soit permis
 
+/* iPhone et iPad : en mode silencieux, les sons d'une page sont coupés, sauf si elle se déclare comme un lecteur (Safari 17 et plus)
+   ou si un lecteur audio tourne, même vide (avant). Le micro demande une autre déclaration, le temps d'enregistrer. */
+const session = (type) => { try { if (navigator.audioSession && navigator.audioSession.type !== type) navigator.audioSession.type = type; } catch (e) { /* rien */ } };
+const VIEUX = !navigator.audioSession && /iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1;
+let vide = null;
+function lecteurVide() {
+  if (!VIEUX) return;
+  if (!vide) { const n = 4000, v = new DataView(new ArrayBuffer(44 + n)), t = (i, x) => [...x].forEach((c, k) => v.setUint8(i + k, c.charCodeAt(0))); t(0, 'RIFF'); v.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); t(36, 'data'); v.setUint32(40, n, true); for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    vide = new Audio(URL.createObjectURL(new Blob([v.buffer], { type: 'audio/wav' }))); vide.loop = true; vide.setAttribute('x-webkit-airplay', 'deny'); document.addEventListener('visibilitychange', () => { if (document.hidden) vide.pause(); }); }
+  if (vide.paused) { const p = vide.play(); if (p) p.catch(() => {}); }
+}
+let micro = false;
 export function reveille() {
+  if (!micro) session('playback');
+  lecteurVide();
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ctx = new AC(); out = ctx.createGain(); out.gain.value = .8;
@@ -102,7 +116,10 @@ const navigateur = (txt) => new Promise((r) => {
 const clips = {}; let parleur = null;
 export function clip(id) { // renvoie le son prêt à jouer, ou rien s'il manque
   if (!ctx) return Promise.resolve(null);
-  return clips[id] || (clips[id] = (async () => { try { const r = await fetch(new URL('son/' + id + (id.startsWith('pur-') ? '.wav' : '.mp3'), import.meta.url)); if (!r.ok) return null; const o = await r.arrayBuffer(); return await new Promise((ok, non) => { const p = ctx.decodeAudioData(o, ok, non); if (p && p.catch) p.catch(non); }); } catch (e) { return null; } })());
+  return clips[id] || (clips[id] = (async () => { const x = await lis(id); if (!x) delete clips[id]; return x; })()); // un raté se retente la fois suivante
+}
+async function lis(id) {
+   try { const r = await fetch(new URL('son/' + id + (id.startsWith('pur-') ? '.wav' : '.mp3'), import.meta.url)); if (!r.ok) return null; const o = await r.arrayBuffer(); return await new Promise((ok, non) => { const p = ctx.decodeAudioData(o, ok, non); if (p && p.catch) p.catch(non); }); } catch (e) { return null; }
 }
 function lance(b, { vol = 1, vite = 1, boucle = false } = {}) { const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; s.loop = boucle; if (boucle && b.duration > 24.04) { s.loopStart = .03; s.loopEnd = 24.03; } // la musique : douze mesures tout rond
    s.playbackRate.value = vite; g.gain.value = vol; s.connect(g); g.connect(out); s.start(); return { s, g }; }
@@ -218,10 +235,11 @@ export async function importe(l, octets) {
 export async function enregistre(l, surDepart) {
   reveille(); coupe();
   if (!navigator.mediaDevices || !window.MediaRecorder) throw new Error('micro');
-  const flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
+  micro = true; session('play-and-record'); let flux = null;
   try {
+    flux = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true } });
     const m = new MediaRecorder(flux), bouts = []; m.ondataavailable = (e) => bouts.push(e.data);
     const fini = new Promise((r) => { m.onstop = r; }); await attends(250); m.start(); surDepart(); await attends(2500); m.stop(); await fini;
     return await importe(l, await new Blob(bouts, { type: m.mimeType }).arrayBuffer());
-  } finally { flux.getTracks().forEach((t) => t.stop()); }
+  } finally { if (flux) flux.getTracks().forEach((t) => t.stop()); micro = false; session('playback'); }
 }
