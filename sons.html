@@ -1,26 +1,2 @@
 <!DOCTYPE html>
-<html lang="fr"><head><meta charset="utf-8"><title>Choisir les sons a, l et m, Les Sonimaux</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="icone-180.png">
-<style>
-:root{--encre:#2b1b3d;--creme:#fff3dc;--mer:#0b7f83}
-*{box-sizing:border-box}body{margin:0;background:var(--creme);color:var(--encre);font:18px/1.45 "Trebuchet MS",Verdana,sans-serif}
-main{max-width:760px;margin:auto;padding:20px 16px 40px}h1{font-size:28px;line-height:1.2;margin:0 0 6px}h2{font-size:21px;margin:0 0 10px}p{margin:4px 0 14px}
-section{border-top:2px solid var(--encre);padding:18px 0}
-.sons{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:10px}
-button,a.b{font:inherit;font-weight:700;min-height:52px;border:2px solid var(--encre);border-radius:12px;background:#fff;color:var(--encre);padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.sons button{font-size:26px;padding:0}.sons .joue{background:var(--mer);border-color:var(--mer);color:#fff}
-button:focus-visible,a.b:focus-visible{outline:3px solid var(--mer);outline-offset:2px}.rang{display:flex;gap:8px;flex-wrap:wrap}[aria-pressed=true]{background:var(--mer);border-color:var(--mer);color:#fff}
-</style></head><body><main><h1>Choisir les sons a, l et m</h1>
-<p>Écoute les trois nouvelles voix, puis touche « Je choisis ». Les cases « la » et « ma » donnent le son du doigt qui glisse.</p><div id="liste"></div><p id="dit" role="status"></p></main>
-<script type="module">
-const $ = (s, e = document) => e.querySelector(s), A = new Audio(), DOUX = [['a', 'cri', 'a'], ['l', 'cri', 'l'], ['m', 'cri', 'm'], ['la', 'lie', 'la'], ['ma', 'lie', 'ma']];
-try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* rien */ }
-let tour = 0;
-const joue = async (b) => { document.querySelectorAll('.joue').forEach((x) => x.classList.remove('joue')); b.classList.add('joue'); A.src = b.dataset.f; try { await A.play(); } catch { $('#dit').textContent = 'Ce son ne se lit pas ici.'; } await new Promise((r) => { A.onended = r; A.onerror = r; A.onpause = r; }); b.classList.remove('joue'); };
-for (const v of [1, 2, 3, 0]) { const S = document.createElement('section'), nom = v ? `Voix ${v}` : 'Les sons d’aujourd’hui';
-  S.innerHTML = `<h2>${nom}</h2><div class="sons">${DOUX.map(([t, k, l]) => `<button data-f="jeu/son/${k}-v${v}-${l}.mp3" aria-label="Écouter ${t}, ${nom}">${t}</button>`).join('')}</div><div class="rang"><button class="tout">Tout à la suite</button>${v ? `<button class="choix" aria-pressed="false">Je choisis la voix ${v}</button><a class="b" href="./?sons=${v}">L’essayer dans le jeu</a>` : ''}</div>`;
-  const B = [...S.querySelectorAll('.sons button')]; B.forEach((b) => { b.onclick = () => { tour++; joue(b); }; });
-  $('.tout', S).onclick = async () => { const n = ++tour; for (const b of B) { await joue(b); await new Promise((r) => { setTimeout(r, 350); }); if (n !== tour) return; } };
-  if (v) $('.choix', S).onclick = async (e) => { document.querySelectorAll('.choix').forEach((x) => x.setAttribute('aria-pressed', x === e.currentTarget)); const t = `Je choisis la voix ${v} pour a, l et m.`; const S0 = e.currentTarget.closest('section'); S0.append($('#dit')); let ok = true; try { await navigator.clipboard.writeText(t); } catch { ok = false; } $('#dit').textContent = ok ? 'C’est copié : colle-le dans la conversation.' : `Écris dans la conversation : « ${t} »`; };
-  $('#liste').append(S); }
-</script></body></html>
+<html lang="fr"><head><meta charset="utf-8"><title>Les sons a, l et m, Les Sonimaux</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><style>body{margin:0;padding:32px 20px;background:#fff3dc;color:#2b1b3d;font:20px/1.5 "Trebuchet MS",Verdana,sans-serif}a{color:#0b7f83;font-weight:700}</style></head><body><p>La voix 3 est choisie : elle est maintenant dans le jeu.</p><p><a href="./">Jouer aux Sonimaux</a></p></body></html>

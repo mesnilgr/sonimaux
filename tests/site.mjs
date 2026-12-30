@@ -4,7 +4,7 @@ const { chromium } = createRequire(import.meta.url)('playwright-core');
 const R=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.png': 'image/png', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
 http.createServer((q, s) => { const u = q.url.replace(/^\/sonimaux\//, '/').split('?')[0], f = path.join(R, u === '/' ? 'index.html' : u); if (!q.url.startsWith('/sonimaux/') || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': T[path.extname(f)] || 'x' }); s.end(fs.readFileSync(f)); }).listen(8302);
 const url = process.argv[2] || 'http://localhost:8302/sonimaux/';
-const b = await chromium.launch({ executablePath: process.env.CHROMIUM||'/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + R + '/jeu/son/pur-m.wav'] });
+const b = await chromium.launch({ executablePath: process.env.CHROMIUM||'/opt/pw-browsers/chromium', args: ['--autoplay-policy=no-user-gesture-required', '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + R + '/jeu/son/pur-v3-m.wav'] });
 // un iPad avec le jeu posé sur l'écran d'accueil : pas de « Safari » dans son nom, et pourtant le micro doit rester proposé
 const c = await b.newContext({ viewport: { width: 1024, height: 768 }, hasTouch: true, permissions: ['microphone'], userAgent: 'Mozilla/5.0 (iPad; CPU OS 17_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148' });
 const p = await c.newPage(), soucis = [], hotes = new Set(); let sons = 0;

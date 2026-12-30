@@ -31,13 +31,9 @@ def boucle(src, d, f, f0):
     c = int(.14 * SR); k = max(range(0, int(.03 * SR)), key=lambda q: np.dot(x[:c], x[len(x) - c - q:len(x) - q]) / np.linalg.norm(x[len(x) - c - q:len(x) - q])); x = x[:len(x) - k]  # raccord en phase
     r = np.dot(x[:c], x[-c:]) / np.linalg.norm(x[:c]) / np.linalg.norm(x[-c:]); t = .5 - .5 * np.cos(np.pi * np.arange(c) / c)
     y = x[:-c].copy(); y[:c] = (x[:c] * t + x[-c:] * (1 - t)) / np.sqrt(t * t + (1 - t) ** 2 + 2 * r * t * (1 - t)); return y * .16 / np.sqrt(np.mean(y ** 2)), r
-def lie(a, b, ta=.62, tb=1.1, c=.13):  # « la » : comme quand le doigt glisse
-    n = int(c * SR); A = np.resize(a, int((ta + c) * SR)); k = max(range(0, SR // 180), key=lambda q: np.dot(A[-n:], np.resize(np.roll(b, -q), n))); B = np.resize(np.roll(b, -k), int((tb + c) * SR)); w = np.arange(n) / n; w = w * w * (3 - 2 * w)
-    return fondu(np.concatenate([A[:-n], A[-n:] * (1 - w) + B[:n] * w, B[n:]]), .04, .3)
 if __name__ == '__main__':
     S, O = sys.argv[1:3]
-    for v, L in PRISES.items():
+    for v, L in [('v3', PRISES['v3'])]:  # la voix choisie ; les autres restent notées ci-dessus
         B = {}; f0 = np.median([np.median(hauteurs(lit(f'{S}/{p}.mp3')[int(x * SR):int(y * SR)])) for p, _, _, x, y in L.values()])
         for l, (p, d, f, bd, bf) in L.items():
             s = lit(f'{S}/{p}.mp3'); ecrit(f'{O}/cri-{v}-{l}.mp3', cri(s, l, d, f), '-b:a', '128k'); B[l], r = boucle(s, bd, bf, f0); ecrit(f'{O}/pur-{v}-{l}.wav', B[l], '-c:a', 'pcm_s16le'); print(v, l, f'cri {f - d:.2f} s, boucle {len(B[l]) / SR:.2f} s, raccord {r:.2f}, pic {np.abs(B[l]).max():.2f}')
-        for s in ('la', 'ma'): ecrit(f'{O}/lie-{v}-{s}.mp3', lie(B[s[0]], B['a']), '-b:a', '128k')

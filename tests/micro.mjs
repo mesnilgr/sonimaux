@@ -1,7 +1,7 @@
 import { createRequire } from 'module'; import http from 'http'; import fs from 'fs'; import path from 'path';
 const { chromium } = createRequire(import.meta.url)('playwright-core');const R=path.resolve(path.dirname(new URL(import.meta.url).pathname),'..'),T={'.html':'text/html','.js':'text/javascript','.css':'text/css','.mp3':'audio/mpeg','.wav':'audio/wav'};
 http.createServer((q,s)=>{const f=path.join(R,q.url==='/'?'index.html':q.url);if(!fs.existsSync(f)){s.writeHead(404);return s.end()}s.writeHead(200,{'content-type':T[path.extname(f)]||'x'});s.end(fs.readFileSync(f))}).listen(8097);
-const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/opt/pw-browsers/chromium',args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+R+'/jeu/son/pur-m.wav']});
+const b=await chromium.launch({executablePath:process.env.CHROMIUM||'/opt/pw-browsers/chromium',args:['--autoplay-policy=no-user-gesture-required','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+R+'/jeu/son/pur-v3-m.wav']});
 fs.mkdirSync(R+'/tests/ecrans',{recursive:true});const base={};const ecoute=new Set();// le compte simulé, commun aux deux appareils
 const page=async(o,mic)=>{const c=await b.newContext({...o,permissions:mic?['microphone']:[]});const p=await c.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.route(/googleapis/,r=>r.abort());
  await p.exposeFunction('__set',(id,d)=>{base[id]=d;ecoute.forEach(f=>f())});await p.exposeFunction('__del',(id)=>{delete base[id];ecoute.forEach(f=>f())});await p.exposeFunction('__tout',()=>base);
