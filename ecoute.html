@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><title>Écouter les voix, Les Sonimaux</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="icone-180.png">
+<style>
+:root{--encre:#2b1b3d;--creme:#fff3dc;--mer:#0b7f83;--feu:#c93a22}
+*{box-sizing:border-box}body{margin:0;background:var(--creme);color:var(--encre);font:17px/1.45 "Trebuchet MS",Verdana,sans-serif;padding-bottom:210px}
+main{max-width:720px;margin:auto;padding:20px 16px}h1{font-size:28px;margin:0 0 6px}h2{font-size:20px;margin:32px 0 2px}p{margin:4px 0 10px}
+.v{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid #2b1b3d26}
+button{font:inherit;font-weight:700;min-height:44px;border:2px solid var(--encre);border-radius:12px;background:#fff;color:var(--encre);padding:0 12px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--mer);outline-offset:2px}.jouer{width:52px;padding:0;background:var(--mer);border-color:var(--mer);color:#fff}.jouer svg{width:18px;vertical-align:-2px}
+.choix{display:flex;gap:6px}.bon[aria-pressed=true]{background:var(--mer);border-color:var(--mer);color:#fff}.non[aria-pressed=true]{background:var(--feu);border-color:var(--feu);color:#fff}
+footer{position:fixed;inset:auto 0 0;background:var(--encre);color:#fff}footer>div{max-width:720px;margin:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom))}footer p{margin:0 0 8px}
+textarea{width:100%;height:52px;font:inherit;font-size:15px;line-height:1.3;border:0;border-radius:8px;padding:8px;color:var(--encre);background:#fff;resize:none;margin-bottom:8px}
+footer .rang{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:520px){.v{grid-template-columns:52px 1fr}.choix{grid-column:2}}
+</style></head><body><main><h1>Écouter les nouvelles voix</h1>
+<p>Touche le triangle, puis « Bon » ou « À refaire ». Quand tu as fini, copie le résultat et colle-le dans la conversation. Tes choix restent sur cet appareil.</p><div id="liste"></div></main>
+<footer><div><p id="compte" aria-live="polite"></p><textarea id="bilan" readonly aria-label="Résultat à copier"></textarea><div class="rang"><button id="copier">Copier le résultat</button><button id="suite">Tout écouter à la suite</button></div></div></footer>
+<script type="module">
+import { DIT, VITESSE } from './jeu/banque.js';
+const G = [['Lire des mots, vrais et inventés', 'C’est ce que l’enfant doit entendre le plus clairement : chaque lettre compte.', /^y-(lomi|simol|oslam|lamo|solmi|molam|salami|sol)$/], ['Lire des phrases', 'Le modèle lu après la réussite de l’enfant.', /^h-/], ['La narratrice', '', /^n-/], ['Malo', 'Le monstre bleu, énorme.', /^q-malo/], ['Milo', 'La petite souris.', /^q-milo/], ['Lola', 'La girafe très chic.', /^q-lola/], ['Les Zinzins', 'Du charabia : c’est normal de ne rien comprendre.', /^q-zin/]];
+const CLE = 'sonimaux.ecoute', $ = (s) => document.querySelector(s); let N = {}; try { N = JSON.parse(localStorage.getItem(CLE)) || {}; } catch { N = {}; }
+const V = Object.entries(DIT).map(([t, id]) => ({ t, id })), tous = [], A = new Audio(); let suite = false;
+const joue = (v) => { A.src = `jeu/son/${v.id}.mp3`; A.preservesPitch = A.webkitPreservesPitch = false; A.playbackRate = VITESSE[v.id.slice(0, 3)] || 1; return A.play().catch(() => { $('#compte').textContent = `Le son ${v.id} ne se lit pas.`; }); };
+for (const [nom, note, re] of G) { const S = document.createElement('section'); S.innerHTML = `<h2>${nom}</h2>${note ? `<p>${note}</p>` : ''}`;
+  for (const v of V.filter((x) => re.test(x.id))) { tous.push(v); const d = document.createElement('div'); d.className = 'v'; d.dataset.id = v.id;
+    d.innerHTML = `<button class="jouer" aria-label="Écouter : ${v.t}"><svg viewBox="0 0 10 10" fill="currentColor"><path d="M1 0l9 5-9 5z"/></svg></button><span>${v.t}</span><span class="choix"><button class="bon">Bon</button><button class="non">À refaire</button></span>`;
+    d.querySelector('.jouer').onclick = () => { suite = false; joue(v); }; d.querySelector('.bon').onclick = () => note1(v, 1); d.querySelector('.non').onclick = () => note1(v, 2); S.append(d); }
+  $('#liste').append(S); }
+function note1(v, n) { N[v.id] = N[v.id] === n ? 0 : n; try { localStorage.setItem(CLE, JSON.stringify(N)); } catch { /* navigation privée */ } vue(); }
+function vue() { for (const v of tous) { const d = $(`[data-id="${v.id}"]`); d.querySelector('.bon').setAttribute('aria-pressed', N[v.id] === 1); d.querySelector('.non').setAttribute('aria-pressed', N[v.id] === 2); }
+  const refaire = tous.filter((v) => N[v.id] === 2), bons = tous.filter((v) => N[v.id] === 1).length, reste = tous.length - bons - refaire.length;
+  $('#compte').textContent = `Bon : ${bons}. À refaire : ${refaire.length}. Sans avis : ${reste}.`;
+  $('#bilan').value = reste === tous.length ? '' : `Voix. Bon : ${bons}. Sans avis : ${reste}. ` + (refaire.length ? `À refaire : ${refaire.map((v) => `${v.id} (${v.t})`).join(', ')}` : 'Rien à refaire.'); }
+$('#copier').onclick = async () => { const b = $('#bilan'); try { await navigator.clipboard.writeText(b.value); } catch { b.select(); document.execCommand('copy'); } $('#copier').textContent = 'Copié'; setTimeout(() => { $('#copier').textContent = 'Copier le résultat'; }, 1500); };
+$('#suite').onclick = async () => { suite = !suite; $('#suite').textContent = suite ? 'Arrêter' : 'Tout écouter à la suite'; if (!suite) return A.pause();
+  for (const v of tous.filter((x) => !N[x.id])) { if (!suite) break; $(`[data-id="${v.id}"]`).scrollIntoView({ block: 'center' }); await joue(v); await new Promise((r) => { const t = setInterval(() => { if (A.ended || A.error || !suite) { clearInterval(t); setTimeout(r, 500); } }, 100); }); }
+  suite = false; $('#suite').textContent = 'Tout écouter à la suite'; };
+vue();
+</script></body></html>

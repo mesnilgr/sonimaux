@@ -14,6 +14,8 @@ export const CHAPEAUX = [
   '<path d="M-62 6q10-20 24-16 4-40 38-40t38 40q14-4 24 16-62 18-124 0z" fill="#2b1b3d" stroke="#fff3dc" stroke-width="4" stroke-linejoin="round"/><circle cx="0" cy="-24" r="10" fill="#fff3dc"/><circle cx="-4" cy="-25" r="2.6" fill="#2b1b3d"/><circle cx="4" cy="-25" r="2.6" fill="#2b1b3d"/><path d="M-14-10l28-5M-14-15l28 5" stroke="#fff3dc" stroke-width="4" stroke-linecap="round"/>',
   '<path d="M-30 6L0-68 30 6q-30 10-60 0z" fill="#19b5b0" stroke="#2b1b3d" stroke-width="4" stroke-linejoin="round"/><path d="M-22-14q22 8 40-6M-12-40q12 4 22-4" stroke="#ffc21a" stroke-width="7" fill="none"/><circle cx="0" cy="-70" r="11" fill="#ff5a3c"/>',
   '<path d="M-46-32h92l8 40-38 8-16-20-16 20-38-8z" fill="#fff" stroke="#2b1b3d" stroke-width="4" stroke-linejoin="round"/><path d="M-46-32h92l2 10h-96z" fill="#ff5a3c" stroke="#2b1b3d" stroke-width="4"/><g fill="#ff7f9c"><circle cx="-28" cy="-8" r="6"/><circle cx="0" cy="-12" r="6"/><circle cx="28" cy="-8" r="6"/><circle cx="-38" cy="4" r="4"/><circle cx="40" cy="4" r="4"/></g>',
+  // une poêle avec son œuf au plat
+  '<path d="M34-14l58-20" stroke="#7a4a24" stroke-width="12" stroke-linecap="round"/><ellipse cx="0" cy="-8" rx="46" ry="17" fill="#3a2350" stroke="#2b1b3d" stroke-width="4"/><path d="M-34-14c2-16 20-10 30-16s34-4 34 10-14 12-26 12-40 8-38-6z" fill="#fff" stroke="#2b1b3d" stroke-width="3"/><ellipse cx="0" cy="-20" rx="13" ry="10" fill="#ffc21a"/>',
 ];
 const HAUT = { a: 48, i: 30, o: 28, s: 28, l: 36, m: 18 }; // le sommet du crâne de chaque créature
 /** Pose un chapeau sur un dessin de créature. */

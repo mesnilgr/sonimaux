@@ -30,6 +30,7 @@ Site statique, sans étape de build, servi tel quel par GitHub Pages (branche `m
 - `jeu/graphemes.js` : découpe un mot en sons (« chou » = ch + ou) et dit s'il se déchiffre
 - `jeu/etat.js` : la partie, dans `sonimaux.v2`. L'ancienne `sonimaux.v1` est convertie et laissée en place
 - `jeu/outils.js` : attendre, parler, dessiner, montrer le geste
+- `jeu/scenes.js` : Malo, Milo et Lola, les verbes qu'ils jouent, et la bête inventée pour chaque Zinzin
 - `jeu/gags.js` : le monstre, les coffres et les autres bêtises
 - `jeu/sons.js` : les voix, les sons tenus et leur fusion, l'enregistrement
 - `jeu/banque.js` : le texte de chaque voix et son fichier
@@ -38,6 +39,14 @@ Site statique, sans étape de build, servi tel quel par GitHub Pages (branche `m
 
 Le même code tourne aussi comme artifact Claude. Là seulement, les voix enregistrées suivent le compte (`relie` dans `sons.js`).
 
+## Ouvrir un contenu nouveau
+
+Les phrases et les Zinzins sont fermés (`LIRE` dans `jeu/contenu.js`) tant que leurs voix ne sont pas validées à l'oreille.
+
+- `?apercu=1` à la fin de l'adresse les ouvre pour essayer, à partir de l'étape 5, sans toucher à la partie de l'enfant
+- `ecoute.html` fait écouter chaque voix nouvelle et prépare la liste de celles à refaire
+- `outils/voix.py` découpe une prise de voix en répliques et règle leur volume
+
 Essayer en local : `python3 -m http.server`, puis ouvrir http://localhost:8000
 
-Tests : `npm install`, puis `npm test` (variable `CHROMIUM` : chemin du navigateur).
+`node tests/theatre.mjs` photographie chaque verbe avec chaque personnage. Tests : `npm install`, puis `npm test` (variable `CHROMIUM` : chemin du navigateur).

@@ -36,7 +36,7 @@ export function anime(el, cl, ms = 700) { if (!el) return; el.classList.remove(c
 export const BRAVO = ['Bravo !', 'Oui !', 'Super !', 'Bien écouté !', 'Incroyable !', 'Waouh, quelle oreille !'];
 export const vetu = (l) => coiffe(bete(l), l, E.chap ? E.tete[l] ?? -1 : -1); // la créature avec son chapeau
 export const zik = (oui) => { try { S.musique(oui && E.mus !== false); } catch (e) { panne(e); } };
-const boumFx = () => S.bruitage('boum', S.fx.boing);
+export const boumFx = () => S.bruitage('boum', S.fx.boing);
 export function boum(ou) { const d = document.createElement('div'); d.className = 'boumw'; d.innerHTML = BOUM; const r = ou && ou.getBoundingClientRect(); d.style.left = r ? r.left + r.width / 2 + 'px' : '50%'; d.style.top = r ? r.top + r.height / 2 + 'px' : '45%'; document.body.append(d); setTimeout(() => d.remove(), 700); anime(scene, 'secoue', 500); boumFx(); }
 /** Il faut taper n fois ; si personne ne tape, ça avance tout seul. */
 export const tape = (el, n, coup) => att(new Promise((ok) => { let k = 0, t = 0; const toc = () => { if (k >= n) return; k++; coup(k); clearTimeout(t); if (k >= n) setTimeout(ok, 260); else t = setTimeout(toc, 3800); }; el.onpointerdown = (e) => { e.preventDefault(); toc(); }; t = setTimeout(toc, 5200); }));
@@ -48,6 +48,6 @@ let calmeDepuis = Date.now(), tour = 0;
 const cible = () => { const c = scene.className, vis = (t) => t.length ? t[tour % t.length] : null;
   if (c === 'ile') return $('#go'); if (c === 'fete') return $('#suite') || $('#ret');
   if (c === 'chasse') return vis($$('.buissons button:not(.vu)')); if (c === 'bulles') return $(`.bulle:not(.pop)[data-l="${scene.dataset.but}"]`);
-  if (c === 'question') return vis([$('#hp'), ...$$('.cartes button:not(:disabled)')].filter(Boolean)); if (c === 'coffrew') return $('#tresor'); if (c === 'fusion' && $('.nait .oeuf')) return $('.eclosion'); if (c === 'labo') return vis($$('.cartes button')); return null; };
+  if (c === 'question') return vis([$('#hp'), ...$$('.cartes button:not(:disabled)')].filter(Boolean)); if (c === 'coffrew') return $('#tresor'); if (c === 'fusion' && $('.nait .oeuf')) return $('.eclosion'); if (c === 'zinzins') return vis($$('.portes button:not(:disabled)')); if (c === 'phrase') return vis($$('.choix .place:not(:disabled),.scenes button:not(:disabled)')); if (c === 'labo') return vis($$('.cartes button')); return null; };
 addEventListener('pointerdown', () => { calmeDepuis = Date.now(); guide.hidden = true; }, true);
 setInterval(() => { const el = !$('#parents').open && Date.now() - calmeDepuis > 5000 ? cible() : null; if (!el) { guide.hidden = true; return; } tour++; const r = el.getBoundingClientRect(); guide.style.left = r.left + r.width * .5 + 'px'; guide.style.top = r.top + r.height * .55 + 'px'; guide.hidden = false; }, 1500);

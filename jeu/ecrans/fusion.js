@@ -1,7 +1,7 @@
 // fusion.js — fondre des sons en glissant le doigt
 import { S, $, $$, gen, hasard, att, pause, dit, pose, consigne, fond, sonDe, etoile, anime, BRAVO, boum, tape, panne } from '../outils.js';
-import { sonsDe } from '../graphemes.js';
-import { MOTS } from '../contenu.js';
+import { sonsDe, motsDe } from '../graphemes.js';
+import { MOTS, DIRE } from '../contenu.js';
 import { gagne } from '../etat.js';
 import { bete, oeuf, ecrit, COUL, TRAIT, main } from '../dessins.js';
 /** Glisser le doigt sous des lettres : le son suit le doigt, aussi lentement qu'il veut. */
@@ -31,10 +31,10 @@ export function glisse(zone, sons, xs, { avance, course } = {}) {
   }));
 }
 const FRUIT = '<svg class="but" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 16c-6-7-24-3-22 15 2 15 13 24 22 20 9 4 20-5 22-20 2-18-16-22-22-15z" fill="#ff5a36" stroke="#2b1b3d" stroke-width="3"/><path d="M30 16c0-6 3-11 9-12" fill="none" stroke="#2b1b3d" stroke-width="4" stroke-linecap="round"/><path d="M34 11c6-6 13-5 16-1-5 5-11 5-16 1z" fill="#3c9a4a"/><path d="M16 28c0-5 3-8 7-8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>';
-export const rail = (mot) => { const e = ecrit(mot, { couleurs: sonsDe(mot).map((c) => TRAIT[c]) }); return { xs: e.xs, html: `<div class="lecture" style="--n:${e.ratio}"><div class="ecrit">${e.svg}</div><div class="rail" id="rail"><i class="fait"></i>${FRUIT}<b class="poignee">${bete(MOTS[mot] ? MOTS[mot].syl[0] : mot)}</b><span class="mainw">${main}</span></div></div>` }; };
+export const rail = (mot) => { const e = ecrit(mot, { couleurs: motsDe(mot).flatMap(sonsDe).map((c) => TRAIT[c]) }); return { xs: e.xs, html: `<div class="lecture" style="--n:${e.ratio}"><div class="ecrit">${e.svg}</div><div class="rail" id="rail"><i class="fait"></i>${FRUIT}<b class="poignee">${bete(mot in MOTS ? MOTS[mot].syl[0] : mot in DIRE ? mot : 'l')}</b><span class="mainw">${main}</span></div></div>` }; };
 export async function liseGlisse(mot, phrase) {
   const r = rail(mot); $('.pupitre').innerHTML = r.html; const z = $('#rail'); consigne(async () => { await dit(phrase); });
-  dit(phrase); await glisse(z, sonsDe(mot), r.xs, { course: () => ({ x0: 38, l: z.clientWidth - 76 }) });
+  dit(phrase); await glisse(z, motsDe(mot).flatMap(sonsDe), r.xs, { course: () => ({ x0: 38, l: z.clientWidth - 76 }) });
   z.classList.add('mange'); S.bruitage('croque', S.fx.bien); etoile(0); anime($('.lecture'), 'bat', 600); await pause(450);
 }
 export async function fusion(q) {

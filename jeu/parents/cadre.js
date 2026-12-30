@@ -1,6 +1,6 @@
 // cadre.js — le coin des parents : voix, avancée, étapes
 import { S, $, $$, nouvelEcran, ecritSeul, zik, derniere } from '../outils.js';
-import { SONS, TOUT, MOTS, DIRE, PARCOURS } from '../contenu.js';
+import { SONS, TOUT, MOTS, DIRE, PARCOURS, ETAPES, LIRE, PHRASES } from '../contenu.js';
 import { E, garde, a, fiche, recommence } from '../etat.js';
 import { ecrit, TRAIT } from '../dessins.js';
 import { ile } from '../ecrans/ile.js';
@@ -14,9 +14,9 @@ function parents(msg = '', ou = '') {
    <p>Prêtez votre voix aux Sonimaux : tenez chaque son deux secondes, sans ajouter de « e » à la fin. Sans enregistrement, le jeu utilise ses propres voix.</p>${APPLI ? '<p class="note"><b>Ici, l’application Claude bloque le micro.</b> Enregistrez vos sons une seule fois sur un ordinateur, ou dans Chrome ou Safari, avec le même compte : ils arriveront ici tout seuls.</p>' : ''}
    <ul class="voix">${TOUT.map((l) => `<li><b style="color:${TRAIT[l]}">${ecrit(l).svg}</b><span>${SONS[l].aide}<small>${S.aVoix(l) ? 'Votre voix' : 'Voix du jeu'}</small></span><span class="bt">${APPLI ? '' : `<button data-e="${l}">Enregistrer</button>`}<button data-j="${l}">Écouter</button>${S.aVoix(l) ? `<button data-o="${l}">Effacer</button>` : ''}<label>Fichier<input type="file" accept="audio/*" data-f="${l}" id="f-${l}"></label></span><em class="avis" role="status">${ou === l ? msg : ''}</em></li>`).join('')}</ul>
    <p id="pMsg" role="status">${ou ? '' : msg}</p><p class="mini">${S.suitCompte() ? 'Vos sons suivent votre compte Claude et restent privés. La partie reste sur cet appareil.' : 'Les sons et la partie restent sur cet appareil.'}</p>
-   <h3>Où en est l’enfant</h3><ul class="bilan">${[...TOUT, ...Object.keys(DIRE), ...Object.keys(MOTS)].map((q) => `<li class="${a(q) ? 'vu' : ''}"><b>${q}</b> ${etat(q)}</li>`).join('')}</ul>
+   <h3>Où en est l’enfant</h3><ul class="bilan">${[...TOUT, ...Object.keys(DIRE), ...Object.keys(MOTS).filter((q) => LIRE || q !== 'salami' && q !== 'sol'), ...(LIRE ? PHRASES.map((p) => p.texte) : [])].map((q) => `<li class="${a(q) ? 'vu' : ''}"><b>${q}</b> ${etat(q)}</li>`).join('')}</ul>
    <p class="bt"><button id="pM">Musique : ${E.mus === false ? 'non' : 'oui'}</button></p>
-   <h3>Aller à une étape</h3><p class="bt">${[1, 2, 3, 4].map((n) => `<button data-s="${n}">Étape ${n}</button>`).join('')}</p>
+   <h3>Aller à une étape</h3><p class="bt">${Array.from({ length: ETAPES }, (_, i) => i + 1).map((n) => `<button data-s="${n}">Étape ${n}</button>`).join('')}</p>
    <p class="mini">Version 6${derniere ? ' · dernier souci : ' + derniere.replace(/[<&]/g, ' ') : ''}</p>
    <h3>Recommencer</h3><p class="bt"><button id="pR">${sur ? 'Oui, effacer la partie' : 'Effacer la partie'}</button></p>`;
   $('#pX').onclick = () => D.close(); $('#pM').onclick = () => { E.mus = E.mus === false; garde(); zik(false); parents(); };

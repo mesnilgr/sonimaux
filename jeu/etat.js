@@ -1,9 +1,9 @@
 // etat.js — ce que le jeu retient, dans ce navigateur seulement. Des profils, et une fiche par chose apprise.
-import { TOUT, DIRE, MOTS, estSon } from './contenu.js';
+import { TOUT, DIRE, MOTS, PARCOURS, APERCU, estSon } from './contenu.js';
 export const CLE = 'sonimaux.v2', ANCIENNE = 'sonimaux.v1';
 export const jourDe = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-export const neuf = (id = 'p1') => ({ id, nom: '', pas: 0, eu: [], fiches: {}, etoiles: 0, chap: 0, tete: {}, mus: true });
-const nom = (q) => (estSon(q) ? 'son:' : MOTS[q] ? 'mot:' : DIRE[q] ? 'syl:' : 'mot:') + q; // « a » le son n'est pas « a » le mot
+export const neuf = (id = 'p1') => ({ id, nom: '', pas: 0, eu: [], fiches: {}, etoiles: 0, chap: 0, tete: {}, mus: true, zoo: [] });
+const nom = (q) => (estSon(q) ? 'son:' : q.includes(' ') ? 'phrase:' : MOTS[q] ? 'mot:' : DIRE[q] ? 'syl:' : 'mot:') + q; // « a » le son n'est pas « a » le mot
 const vierge = () => ({ ok: 0, rate: 0, suite: 0, dern: [], jours: [] });
 const objet = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
 const entier = (x) => (Number.isFinite(x) && x > 0 ? Math.floor(x) : 0);
@@ -31,7 +31,9 @@ export function lire(boite) {
 let T; try { T = lire(localStorage); } catch (e) { T = { v: 2, actif: 'p1', profils: [neuf()] }; } // sans mémoire, la partie vit le temps de la page
 /** Le profil qui joue. */
 export let E = T.profils.find((p) => p.id === T.actif) || T.profils[0];
-export const garde = () => { try { localStorage.setItem(CLE, JSON.stringify(T)); } catch (e) { /* partie sans mémoire */ } };
+// l'aperçu commence après l'étape 4, et ne touche jamais à la partie enregistrée
+if (APERCU) { const n = PARCOURS.findIndex((p) => p[0] === 'etape' && p[1] === 4) + 1; E = { ...neuf(), pas: n, chap: 4, eu: PARCOURS.slice(0, n).filter((p) => ['lettre', 'syl', 'mot'].includes(p[0])).map((p) => p[1]) }; }
+export const garde = () => { if (APERCU) return; try { localStorage.setItem(CLE, JSON.stringify(T)); } catch (e) { /* partie sans mémoire */ } };
 /** Recommence ce profil ; ses réglages restent. */
 export const recommence = () => { E = { ...neuf(E.id), nom: E.nom, mus: E.mus }; T.profils = T.profils.map((p) => (p.id === E.id ? E : p)); garde(); };
 export const a = (q) => E.eu.includes(q), gagne = (q) => { if (!a(q)) E.eu.push(q); garde(); };
